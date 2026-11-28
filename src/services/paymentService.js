@@ -1,15 +1,15 @@
 import { load } from "@cashfreepayments/cashfree-js";
+import { CASHFREE_MODE } from "../config/env";
 
 let cashfreeInstance = null;
 
 /**
  * Initialize the Cashfree SDK.
- * Mode is driven by VITE_CASHFREE_MODE env var (default: "sandbox").
- * Set VITE_CASHFREE_MODE=production in your .env for live payments.
+ * Mode is driven by VITE_CASHFREE_MODE ("sandbox" | "production").
+ * Production builds fail if it is not set (see vite.config.js).
  */
 export async function initCashfree() {
-  const mode = import.meta.env.VITE_CASHFREE_MODE || "sandbox";
-  cashfreeInstance = await load({ mode });
+  cashfreeInstance = await load({ mode: CASHFREE_MODE });
   return cashfreeInstance;
 }
 

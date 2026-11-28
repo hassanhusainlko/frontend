@@ -1,24 +1,12 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { setCredentials, logout } from "./authSlice";
+import { api } from "../../app/api";
+import { loggedOut, setCredentials } from "./authSlice";
 
-const baseQuery = fetchBaseQuery({
-  baseUrl: `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/auth`,
-  prepareHeaders: (headers, { getState }) => {
-    const token = getState().auth.token;
-    if (token) {
-      headers.set("Authorization", `Bearer ${token}`);
-    }
-    return headers;
-  },
-});
-
-export const authApi = createApi({
-  reducerPath: "authApi",
-  baseQuery,
+export const authApi = api.injectEndpoints({
   endpoints: (builder) => ({
+    // POST /auth/jwt/create/ → { access } + HttpOnly refresh cookie
     login: builder.mutation({
       query: (credentials) => ({
-        url: "/jwt/create/",
+        url: "/auth/jwt/create/",
         method: "POST",
         body: credentials,
       }),
@@ -26,31 +14,20 @@ export const authApi = createApi({
         try {
           const { data } = await queryFulfilled;
           dispatch(setCredentials({ user: null, token: data.access }));
-          localStorage.setItem("access_token", data.access);
-        } catch (error) {
-          console.error("Login failed:", error);
+        } catch {
+          // the calling component shows the error
         }
       },
     }),
 
+    // POST /auth/jwt/blacklist/ — blacklists the refresh cookie and clears it
     logout: builder.mutation({
-      query: () => ({
-        url: "/jwt/blacklist/",
-        method: "POST",
-      }),
-      async onQueryStarted(arg, { dispatch, queryFulfilled }) {
-        try {
-          await queryFulfilled;
-        } finally {
-          dispatch(logout());
-          localStorage.removeItem("access_token");
-        }
-      },
+      query: () => ({ url: "/auth/jwt/blacklist/", method: "POST" }),
     }),
 
     activateAccount: builder.mutation({
       query: ({ uid, token }) => ({
-        url: "/users/activation/",
+        url: "/auth/users/activation/",
         method: "POST",
         body: { uid, token },
       }),
@@ -58,7 +35,7 @@ export const authApi = createApi({
 
     resetPassword: builder.mutation({
       query: ({ email }) => ({
-        url: "/users/reset_password/",
+        url: "/auth/users/reset_password/",
         method: "POST",
         body: { email },
       }),
@@ -66,18 +43,31 @@ export const authApi = createApi({
 
     resetPasswordConfirm: builder.mutation({
       query: ({ uid, token, new_password, re_new_password }) => ({
-        url: "/users/reset_password_confirm/",
+        url: "/auth/users/reset_password_confirm/",
         method: "POST",
         body: { uid, token, new_password, re_new_password },
       }),
     }),
 
     getMe: builder.query({
-      query: () => "/users/me/",
+      query: () => "/auth/users/me/",
       providesTags: ["User"],
     }),
   }),
 });
+
+/**
+ * Ends the session: asks the server to revoke the refresh token (best effort),
+ * then clears local auth state. The store's listener wipes all cached API data.
+ */
+export const logoutUser = () => async (dispatch) => {
+  try {
+    await dispatch(authApi.endpoints.logout.initiate()).unwrap();
+  } catch {
+    // Offline or already expired — still log out locally.
+  }
+  dispatch(loggedOut());
+};
 
 export const {
   useLoginMutation,
@@ -85,5 +75,5 @@ export const {
   useActivateAccountMutation,
   useResetPasswordMutation,
   useResetPasswordConfirmMutation,
-  useLazyGetMeQuery,
+  useGetMeQuery,
 } = authApi;

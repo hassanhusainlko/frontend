@@ -1,36 +1,28 @@
+import { useEffect } from "react";
 import { Outlet } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import Footer from "./Footer";
 import Nav from "./Nav";
-import { useLazyGetMeQuery } from "../../features/auth/authApi";
-import { useDispatch } from "react-redux";
+import { useGetMeQuery } from "../../features/auth/authApi";
 import { setCredentials } from "../../features/auth/authSlice";
-import { useEffect } from "react";
-import { useAuth } from "../../features/auth/useAuth";
 
 export default function Layout() {
   const dispatch = useDispatch();
-  const [fetchUser] = useLazyGetMeQuery();
-  const { token } = useAuth(); // read token from Redux
+  const token = useSelector((state) => state.auth.token);
+  // Cached by RTK Query, so navigating between pages doesn't refetch.
+  const { data: me } = useGetMeQuery(undefined, { skip: !token });
 
   useEffect(() => {
-    if (!token) return; // don't fetch /me without a token
-
-    const loadUser = async () => {
-      try {
-        const userData = await fetchUser().unwrap();
-        dispatch(setCredentials({ user: userData, token }));
-      } catch (err) {
-        console.error("Failed to fetch user data:", err);
-      }
-    };
-
-    loadUser();
-  }, [token, fetchUser, dispatch]);
+    if (me) dispatch(setCredentials({ user: me }));
+  }, [me, dispatch]);
 
   return (
     <>
+      <a href="#main-content" className="skip-link">Skip to content</a>
       <Nav />
-      <Outlet />
+      <main id="main-content" tabIndex={-1}>
+        <Outlet />
+      </main>
       <Footer />
     </>
   );

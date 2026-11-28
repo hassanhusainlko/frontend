@@ -1,7 +1,6 @@
 import { useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { useGetProfileQuery } from "../../profile/profileApi";
-import "../../../styles/variables.css";
 
 export default function UserInfoCard() {
   const authUser = useSelector((state) => state.auth.user);
@@ -12,12 +11,12 @@ export default function UserInfoCard() {
   // 404 → profile has never been created
   const profileNotFound = isError && error?.status === 404;
 
-  const fullName =
-    ((authUser?.first_name || "") + " " + (authUser?.last_name || "")).trim() || "N/A";
+  const realName = `${authUser?.first_name || ""} ${authUser?.last_name || ""}`.trim();
+  const fullName = realName || authUser?.username || authUser?.email?.split("@")[0] || "Your account";
 
-  const initials = fullName !== "N/A"
-    ? fullName.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
-    : "U";
+  const initials = realName
+    ? realName.split(/\s+/).map((n) => n[0]).join("").slice(0, 2).toUpperCase()
+    : (fullName[0] || "U").toUpperCase();
 
   return (
     <div className="card-royal p-4">
@@ -26,7 +25,7 @@ export default function UserInfoCard() {
         <div style={{
           width: 80, height: 80, borderRadius: "50%",
           background: "var(--gradient-royal)",
-          border: "3px solid rgba(124,58,237,0.18)",
+          border: "3px solid rgba(var(--brand-rgb),0.18)",
           display: "flex", alignItems: "center", justifyContent: "center",
           margin: "0 auto 0.75rem",
           fontSize: "1.6rem", fontWeight: 700,
@@ -36,9 +35,9 @@ export default function UserInfoCard() {
         }}>
           {initials}
         </div>
-        <h6 style={{ color: "var(--color-text-primary)", fontWeight: 700, marginBottom: "0.2rem" }}>
+        <h2 style={{ color: "var(--color-text-primary)", fontWeight: 700, marginBottom: "0.2rem", fontSize: "1rem" }}>
           {fullName}
-        </h6>
+        </h2>
         <div style={{ color: "var(--color-text-muted)", fontSize: "0.82rem" }}>
           {authUser?.email || ""}
         </div>
@@ -54,12 +53,21 @@ export default function UserInfoCard() {
         </div>
       )}
 
+      {/* ── Other errors ── */}
+      {isError && !profileNotFound && (
+        <div style={{ borderTop: "1px solid var(--color-border)", paddingTop: "1rem" }}>
+          <div className="alert-royal-error" role="alert" style={{ fontSize: "0.83rem" }}>
+            Couldn&apos;t load your profile details.
+          </div>
+        </div>
+      )}
+
       {/* ── Profile not found → Create CTA ── */}
       {profileNotFound && (
         <div style={{ borderTop: "1px solid var(--color-border)", paddingTop: "1rem" }}>
           <div style={{
-            background: "rgba(124,58,237,0.05)",
-            border: "1px dashed rgba(124,58,237,0.2)",
+            background: "rgba(var(--brand-rgb),0.05)",
+            border: "1px dashed rgba(var(--brand-rgb),0.2)",
             borderRadius: "var(--radius-md)",
             padding: "1rem",
             textAlign: "center",
@@ -107,16 +115,8 @@ export default function UserInfoCard() {
           { to: "/dashboard/coupons", icon: "fa-ticket",     label: "My Coupons" },
           { to: "/dashboard/orders",  icon: "fa-list-check", label: "All Orders" },
         ].map(({ to, icon, label }) => (
-          <Link key={to} to={to} style={{
-            display: "flex", alignItems: "center", gap: 8,
-            color: "var(--color-crimson)", fontSize: "0.85rem", textDecoration: "none", fontWeight: 600,
-            padding: "0.4rem 0.5rem", borderRadius: "var(--radius-sm)",
-            transition: "background 0.15s",
-          }}
-            onMouseEnter={(e) => e.currentTarget.style.background = "rgba(124,58,237,0.07)"}
-            onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
-          >
-            <i className={`fa-solid ${icon}`} style={{ width: 16 }}></i> {label}
+          <Link key={to} to={to} className="sidebar-link">
+            <i className={`fa-solid ${icon}`} style={{ width: 16 }} aria-hidden="true"></i> {label}
           </Link>
         ))}
       </div>

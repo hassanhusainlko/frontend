@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useRegisterMutation } from "./registrationApi";
-import "../../styles/variables.css";
+import PasswordInput from "../../components/ui/PasswordInput";
+import Spinner from "../../components/ui/Spinner";
 
 export default function RegistrationForm() {
   const navigate = useNavigate();
@@ -16,8 +17,6 @@ export default function RegistrationForm() {
 
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
-  const [showPw, setShowPw] = useState(false);
-  const [showConfirmPw, setShowConfirmPw] = useState(false);
   const [register, { isLoading }] = useRegisterMutation();
 
   const onChange = (e) => {
@@ -97,14 +96,14 @@ export default function RegistrationForm() {
           }}>
             <i className="fa-solid fa-user-plus" style={{ color: "#FFFFFF", fontSize: "1.5rem" }}></i>
           </div>
-          <h2>Create Account</h2>
+          <h1>Create Account</h1>
           <p>Join TexScript — professional LaTeX &amp; data services</p>
         </div>
 
         <form onSubmit={handleSubmit} noValidate>
           {/* Username */}
           <div className="mb-3">
-            <label className="form-label-royal">
+            <label className="form-label-royal" htmlFor="username">
               <i className="fa-solid fa-at pe-2"></i>Username
             </label>
             <input
@@ -126,7 +125,7 @@ export default function RegistrationForm() {
 
           {/* Email */}
           <div className="mb-3">
-            <label className="form-label-royal">
+            <label className="form-label-royal" htmlFor="email">
               <i className="fa-regular fa-envelope pe-2"></i>Email Address
             </label>
             <input
@@ -148,37 +147,18 @@ export default function RegistrationForm() {
 
           {/* Password */}
           <div className="mb-3">
-            <label className="form-label-royal">
+            <label className="form-label-royal" htmlFor="password">
               <i className="fa-solid fa-lock pe-2"></i>Password
             </label>
-            <div style={{ position: "relative" }}>
-              <input
-                id="password"
-                name="password"
-                type={showPw ? "text" : "password"}
-                value={form.password}
-                onChange={onChange}
-                className={`form-control form-control-royal ${errors.password ? "border-danger" : ""}`}
-                placeholder="Min. 8 characters"
-                autoComplete="new-password"
-                style={{ paddingRight: "2.6rem" }}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPw((v) => !v)}
-                tabIndex={-1}
-                style={{
-                  position: "absolute", right: 10, top: "50%",
-                  transform: "translateY(-50%)",
-                  background: "none", border: "none", cursor: "pointer",
-                  color: "var(--color-text-muted)", padding: "0 2px",
-                  lineHeight: 1,
-                }}
-                aria-label={showPw ? "Hide password" : "Show password"}
-              >
-                <i className={`fa-solid ${showPw ? "fa-eye-slash" : "fa-eye"}`}></i>
-              </button>
-            </div>
+            <PasswordInput
+              id="password"
+              name="password"
+              value={form.password}
+              onChange={onChange}
+              className={`${errors.password ? "border-danger" : ""}`}
+              placeholder="Min. 8 characters"
+              autoComplete="new-password"
+            />
             {errors.password && (
               <div className="text-danger" style={{ fontSize: "0.8rem", marginTop: 4 }}>
                 {errors.password}
@@ -188,37 +168,18 @@ export default function RegistrationForm() {
 
           {/* Confirm Password */}
           <div className="mb-3">
-            <label className="form-label-royal">
+            <label className="form-label-royal" htmlFor="confirmPassword">
               <i className="fa-solid fa-lock-open pe-2"></i>Confirm Password
             </label>
-            <div style={{ position: "relative" }}>
-              <input
-                id="confirmPassword"
-                name="confirmPassword"
-                type={showConfirmPw ? "text" : "password"}
-                value={form.confirmPassword}
-                onChange={onChange}
-                className={`form-control form-control-royal ${errors.confirmPassword ? "border-danger" : ""}`}
-                placeholder="Repeat your password"
-                autoComplete="new-password"
-                style={{ paddingRight: "2.6rem" }}
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPw((v) => !v)}
-                tabIndex={-1}
-                style={{
-                  position: "absolute", right: 10, top: "50%",
-                  transform: "translateY(-50%)",
-                  background: "none", border: "none", cursor: "pointer",
-                  color: "var(--color-text-muted)", padding: "0 2px",
-                  lineHeight: 1,
-                }}
-                aria-label={showConfirmPw ? "Hide password" : "Show password"}
-              >
-                <i className={`fa-solid ${showConfirmPw ? "fa-eye-slash" : "fa-eye"}`}></i>
-              </button>
-            </div>
+            <PasswordInput
+              id="confirmPassword"
+              name="confirmPassword"
+              value={form.confirmPassword}
+              onChange={onChange}
+              className={`${errors.confirmPassword ? "border-danger" : ""}`}
+              placeholder="Repeat your password"
+              autoComplete="new-password"
+            />
             {errors.confirmPassword && (
               <div className="text-danger" style={{ fontSize: "0.8rem", marginTop: 4 }}>
                 {errors.confirmPassword}
@@ -228,7 +189,7 @@ export default function RegistrationForm() {
 
           {/* Referral Code (optional) */}
           <div className="mb-4">
-            <label className="form-label-royal">
+            <label className="form-label-royal" htmlFor="referralCode">
               <i className="fa-solid fa-tag pe-2"></i>Referral Code
               <span style={{ color: "var(--color-text-muted)", marginLeft: 6 }}>(optional)</span>
             </label>
@@ -244,7 +205,7 @@ export default function RegistrationForm() {
           </div>
 
           {serverError && (
-            <div className="alert-royal-error mb-3">{serverError}</div>
+            <div className="alert-royal-error mb-3" role="alert">{serverError}</div>
           )}
 
           <button
@@ -254,7 +215,7 @@ export default function RegistrationForm() {
           >
             {isLoading ? (
               <>
-                <span className="spinner-border spinner-border-sm me-2" role="status"></span>
+                <Spinner size="sm" className="me-2" />
                 Creating Account...
               </>
             ) : (

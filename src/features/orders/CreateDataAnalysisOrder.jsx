@@ -1,8 +1,12 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useSelector } from "react-redux";
 import { useCreateOrderWithDetailsMutation } from "./ordersApi";
-import "../../styles/variables.css";
+import StepIndicator from "../../components/ui/StepIndicator";
+import PriorityPicker from "../../components/ui/PriorityPicker";
+import FileUploadList from "../../components/ui/FileUploadList";
+import Spinner from "../../components/ui/Spinner";
+import { useFileUploads } from "../../hooks/useFileUploads";
+import { DEFAULT_PRIORITY } from "../../constants/orderTypes";
 
 const STEPS = ["Order Details", "Upload Files"];
 
@@ -12,42 +16,13 @@ const FILE_TYPES = [
   { value: "client_figure", label: "Figure / Chart" },
 ];
 
-function StepIndicator({ current }) {
-  return (
-    <div className="d-flex align-items-center mb-4" style={{ maxWidth: 340, margin: "0 auto 1.75rem" }}>
-      {STEPS.map((label, idx) => {
-        const stepNum = idx + 1;
-        const isDone = stepNum < current;
-        const isActive = stepNum === current;
-        return (
-          <div key={stepNum} className="d-flex align-items-center flex-grow-1">
-            <div style={{ textAlign: "center", minWidth: 80 }}>
-              <div className={`wizard-step-dot ${isActive ? "active" : ""} ${isDone ? "done" : ""}`}
-                style={{ margin: "0 auto 0.3rem" }}>
-                {isDone ? <i className="fa-solid fa-check" style={{ fontSize: "0.7rem" }}></i> : stepNum}
-              </div>
-              <div style={{ fontSize: "0.72rem", color: isActive ? "var(--color-primary)" : "var(--color-text-muted)" }}>
-                {label}
-              </div>
-            </div>
-            {idx < STEPS.length - 1 && (
-              <div className={`wizard-step-line ${isDone ? "done" : ""}`}></div>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 export default function CreateDataAnalysisOrder() {
   const navigate = useNavigate();
   const { orderId: urlOrderId } = useParams();
-  const token = useSelector((state) => state.auth.token);
   const [step, setStep] = useState(1);
   const [error, setError] = useState("");
 
-  const [priority, setPriority] = useState("standard");
+  const [priority, setPriority] = useState(DEFAULT_PRIORITY);
   const [details, setDetails] = useState({
     analysis_for: "",
     title: "",
@@ -61,9 +36,7 @@ export default function CreateDataAnalysisOrder() {
     managing_references: false,
   });
 
-  const [files, setFiles] = useState([
-    { id: 1, file: null, fileType: "client_main_file", progress: 0, status: "idle" },
-  ]);
+  const uploads = useFileUploads();
 
   const [orderId, setOrderId] = useState(null);
   const [createOrderWithDetails, { isLoading: isCreating }] = useCreateOrderWithDetailsMutation();
@@ -103,64 +76,22 @@ export default function CreateDataAnalysisOrder() {
       const newId = result.order_id ?? result.id;
       if (newId == null) throw new Error("Order created but no id was returned.");
       setOrderId(newId);
-      window.history.replaceState(null, "", `/orders/create-data-analysis/${newId}`);
+      navigate(`/orders/create-data-analysis/${newId}`, { replace: true });
       setStep(2);
     } catch (err) {
       setError(err?.data?.detail || err?.data?.message || err?.message || "Failed to create order.");
     }
   };
 
-  const addFileRow = () => {
-    setFiles((prev) => [
-      ...prev,
-      { id: Date.now(), file: null, fileType: "client_main_file", progress: 0, status: "idle" },
-    ]);
-  };
-
-  const removeFileRow = (id) => {
-    setFiles((prev) => prev.filter((f) => f.id !== id));
-  };
-
-  function uploadFileXHR(orderId, entry, idx) {
-    return new Promise((resolve, reject) => {
-      const fd = new FormData();
-      fd.append("file", entry.file);
-      fd.append("file_type", entry.fileType);
-      const xhr = new XMLHttpRequest();
-      xhr.upload.onprogress = (e) => {
-        if (e.lengthComputable)
-          setFiles((prev) => prev.map((f, i) =>
-            i === idx ? { ...f, progress: Math.round(e.loaded / e.total * 100) } : f
-          ));
-      };
-      xhr.onload = () => {
-        if (xhr.status < 300) {
-          setFiles((prev) => prev.map((f, i) => i === idx ? { ...f, status: "done" } : f));
-          resolve();
-        } else {
-          reject(new Error(xhr.responseText || "Upload failed"));
-        }
-      };
-      xhr.onerror = () => reject(new Error("Network error"));
-      xhr.open("POST", `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/orders/orders/${orderId}/upload-file/`);
-      xhr.setRequestHeader("Authorization", `Bearer ${token}`);
-      xhr.send(fd);
-    });
-  }
-
   const submitFinal = async (e) => {
     e.preventDefault();
     setError("");
-    const toUpload = files.filter((f) => f.file);
     try {
-      for (let i = 0; i < toUpload.length; i++) {
-        const realIdx = files.indexOf(toUpload[i]);
-        setFiles((prev) => prev.map((f, j) => j === realIdx ? { ...f, status: "uploading" } : f));
-        await uploadFileXHR(orderId, toUpload[i], realIdx);
-      }
+      await uploads.uploadAll(orderId);
       navigate(`/dashboard/orders/${orderId}`);
-    } catch {
-      navigate(`/dashboard/orders/${orderId}`);
+    } catch (err) {
+      // Stay on the page so the user can retry or skip; the order already exists.
+      setError(`${err.message} Your order was created — you can retry, or skip and upload later from the order page.`);
     }
   };
 
@@ -168,54 +99,30 @@ export default function CreateDataAnalysisOrder() {
     navigate(`/dashboard/orders/${orderId}`);
   };
 
-  const isSubmitting = isCreating;
+  const isSubmitting = isCreating || uploads.isUploading;
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--color-bg-page)", paddingTop: "calc(var(--navbar-height) + 2rem)", paddingBottom: "3rem" }}>
-      <div style={{ maxWidth: 720, margin: "0 auto", padding: "0 1rem" }}>
-        <h2 className="section-heading-gold mb-4" style={{ textAlign: "center" }}>
-          <i className="fa-solid fa-chart-line me-2"></i>Place Data Analysis Order
-        </h2>
+    <div className="page-shell">
+      <div style={{ maxWidth: 720, margin: "0 auto" }}>
+        <h1 className="page-title text-center mb-4">
+          <i className="fa-solid fa-chart-line me-2" aria-hidden="true"></i>Place Data Analysis Order
+        </h1>
 
         <div className="card-royal p-4">
-          <StepIndicator current={step} />
-          {error && <div className="alert-royal-error mb-3">{error}</div>}
+          <StepIndicator steps={STEPS} current={step} />
+          {error && <div className="alert-royal-error mb-3" role="alert">{error}</div>}
 
           {/* ── STEP 1: Order Details ── */}
           {step === 1 && (
             <form onSubmit={handleNextStep1}>
-              {/* Priority */}
-              <div className="mb-4">
-                <label className="form-label-royal">Priority</label>
-                <div className="d-flex gap-3">
-                  {["standard", "urgent"].map((p) => (
-                    <label key={p} style={{
-                      flex: 1, padding: "0.9rem", borderRadius: "var(--radius-md)",
-                      border: `2px solid ${priority === p ? "var(--color-crimson)" : "var(--color-border)"}`,
-                      background: priority === p ? "rgba(124,58,237,0.06)" : "var(--color-bg-input)",
-                      cursor: "pointer", textAlign: "center", transition: "all var(--transition-fast)",
-                      color: priority === p ? "var(--color-crimson)" : "var(--color-text-muted)",
-                    }}>
-                      <input type="radio" name="priority" value={p} checked={priority === p}
-                        onChange={(e) => setPriority(e.target.value)} style={{ display: "none" }} />
-                      <div>
-                        <i className={`fa-solid ${p === "urgent" ? "fa-bolt" : "fa-clock"} me-2`}></i>
-                        <span className="text-capitalize fw-semibold">{p}</span>
-                      </div>
-                      <div style={{ fontSize: "0.75rem", marginTop: 4, opacity: 0.8 }}>
-                        {p === "urgent" ? "Faster delivery" : "Standard turnaround"}
-                      </div>
-                    </label>
-                  ))}
-                </div>
-              </div>
+              <PriorityPicker value={priority} onChange={setPriority} />
 
               <hr style={{ borderColor: "var(--color-border)", margin: "1.25rem 0" }} />
 
               {/* Analysis details */}
               <div className="mb-3">
-                <label className="form-label-royal">Analysis For</label>
-                <select className={selectClass} value={details.analysis_for}
+                <label className="form-label-royal" htmlFor="da-for">Analysis For</label>
+                <select id="da-for" className={selectClass} value={details.analysis_for}
                   onChange={(e) => setDetails((s) => ({ ...s, analysis_for: e.target.value }))}>
                   <option value="">Select purpose</option>
                   <option value="research_article">Research Article</option>
@@ -224,17 +131,17 @@ export default function CreateDataAnalysisOrder() {
                 </select>
               </div>
               <div className="mb-3">
-                <label className="form-label-royal">
+                <label className="form-label-royal" htmlFor="da-title">
                   Title <span className="text-royal-muted">(optional)</span>
                 </label>
-                <input type="text" className={inputClass}
-                  placeholder="e.g. Impact of climate change on crop yield"
+                <input id="da-title" type="text" className={inputClass}
+                  placeholder="e.g. Prevalence of anaemia among pregnant women in a rural district"
                   value={details.title}
                   onChange={(e) => setDetails((s) => ({ ...s, title: e.target.value }))} />
               </div>
               <div className="mb-3">
-                <label className="form-label-royal">Data Type</label>
-                <select className={selectClass} value={details.data_type}
+                <label className="form-label-royal" htmlFor="da-type">Data Type</label>
+                <select id="da-type" className={selectClass} value={details.data_type}
                   onChange={(e) => setDetails((s) => ({ ...s, data_type: e.target.value }))}>
                   <option value="">Select data type</option>
                   <option value="excel">Excel</option>
@@ -246,24 +153,24 @@ export default function CreateDataAnalysisOrder() {
                 </select>
               </div>
               <div className="mb-3">
-                <label className="form-label-royal">Analysis Objective</label>
-                <textarea className={inputClass} rows={3}
-                  placeholder="e.g. Find monthly sales trends and forecast next quarter"
+                <label className="form-label-royal" htmlFor="da-objective">Analysis Objective</label>
+                <textarea id="da-objective" className={inputClass} rows={3}
+                  placeholder="e.g. Compare outcomes between groups and identify associated risk factors"
                   value={details.analysis_objective}
                   onChange={(e) => setDetails((s) => ({ ...s, analysis_objective: e.target.value }))}></textarea>
               </div>
               <div className="row g-3 mb-3">
                 <div className="col-sm-6">
-                  <label className="form-label-royal">Charts Required?</label>
-                  <select className={selectClass} value={details.charts_required}
+                  <label className="form-label-royal" htmlFor="da-charts">Charts Required?</label>
+                  <select id="da-charts" className={selectClass} value={details.charts_required}
                     onChange={(e) => setDetails((s) => ({ ...s, charts_required: e.target.value }))}>
                     <option value="yes">Yes</option>
                     <option value="no">No</option>
                   </select>
                 </div>
                 <div className="col-sm-6">
-                  <label className="form-label-royal">Report Format</label>
-                  <select className={selectClass} value={details.report_format}
+                  <label className="form-label-royal" htmlFor="da-format">Report Format</label>
+                  <select id="da-format" className={selectClass} value={details.report_format}
                     onChange={(e) => setDetails((s) => ({ ...s, report_format: e.target.value }))}>
                     <option value="pdf">PDF</option>
                     <option value="docx">Word (DOCX)</option>
@@ -272,8 +179,8 @@ export default function CreateDataAnalysisOrder() {
                   </select>
                 </div>
               </div>
-              <div className="mb-3">
-                <label className="form-label-royal d-block mb-2">Chapters Required</label>
+              <fieldset className="mb-3">
+                <legend className="form-label-royal d-block mb-2">Chapters Required</legend>
                 <div className="d-flex flex-column gap-2">
                   {[
                     { key: "introduction", label: "Introduction" },
@@ -288,18 +195,18 @@ export default function CreateDataAnalysisOrder() {
                     </label>
                   ))}
                 </div>
-              </div>
+              </fieldset>
               <div className="mb-4">
-                <label className="form-label-royal">Additional Notes</label>
-                <textarea className={inputClass} rows={2}
-                  placeholder="e.g. Include regression and ANOVA"
+                <label className="form-label-royal" htmlFor="da-notes">Additional Notes</label>
+                <textarea id="da-notes" className={inputClass} rows={2}
+                  placeholder="e.g. Include chi-square tests and logistic regression"
                   value={details.additional_notes}
                   onChange={(e) => setDetails((s) => ({ ...s, additional_notes: e.target.value }))}></textarea>
               </div>
 
               <button type="submit" className="btn-gold" disabled={isCreating}>
                 {isCreating
-                  ? <><span className="spinner-border spinner-border-sm me-2" role="status"></span>Creating…</>
+                  ? <><Spinner size="sm" className="me-2" />Creating…</>
                   : <><i className="fa-solid fa-arrow-right me-2"></i>Next</>}
               </button>
             </form>
@@ -312,81 +219,22 @@ export default function CreateDataAnalysisOrder() {
                 Attach your data files. You can upload multiple files or skip this step.
               </p>
 
-              <div className="d-flex flex-column gap-3 mb-3">
-                {files.map((entry, idx) => (
-                  <div key={entry.id}>
-                    <div className="d-flex gap-2 align-items-center flex-wrap">
-                      <input
-                        type="file"
-                        className={inputClass}
-                        style={{ flex: 2, minWidth: 180 }}
-                        accept=".xlsx,.xls,.csv,.sav,.dta,.pdf,.docx"
-                        onChange={(e) => setFiles((prev) => prev.map((f, i) =>
-                          i === idx ? { ...f, file: e.target.files[0], status: "idle", progress: 0 } : f
-                        ))}
-                      />
-                      <select
-                        className={selectClass}
-                        style={{ flex: 1, minWidth: 140 }}
-                        value={entry.fileType}
-                        onChange={(e) => setFiles((prev) => prev.map((f, i) =>
-                          i === idx ? { ...f, fileType: e.target.value } : f
-                        ))}
-                      >
-                        {FILE_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-                      </select>
-                      {files.length > 1 && (
-                        <button type="button" onClick={() => removeFileRow(entry.id)}
-                          style={{ background: "none", border: "none", color: "var(--color-crimson)", cursor: "pointer", padding: "0 6px", fontSize: "1rem" }}
-                          aria-label="Remove file">
-                          <i className="fa-solid fa-times"></i>
-                        </button>
-                      )}
-                    </div>
-                    {entry.status !== "idle" && (
-                      <div style={{ marginTop: 6 }}>
-                        <div style={{ height: 4, background: "var(--color-border)", borderRadius: 2, overflow: "hidden" }}>
-                          <div style={{
-                            height: "100%", width: `${entry.progress}%`,
-                            background: entry.status === "done" ? "var(--color-success)" : "var(--color-crimson)",
-                            borderRadius: 2, transition: "width 0.2s ease",
-                          }}></div>
-                        </div>
-                        <span style={{ fontSize: "0.72rem", color: entry.status === "done" ? "var(--color-success)" : "var(--color-text-muted)" }}>
-                          {entry.status === "done" ? "Uploaded ✓" : entry.status === "uploading" ? `${entry.progress}%` : ""}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              <button type="button" onClick={addFileRow}
-                style={{
-                  background: "none", border: "1px dashed var(--color-border)",
-                  borderRadius: "var(--radius-md)", color: "var(--color-text-muted)",
-                  padding: "0.45rem 1rem", fontSize: "0.85rem", cursor: "pointer",
-                  width: "100%", marginBottom: "1.5rem",
-                  transition: "border-color var(--transition-fast), color var(--transition-fast)",
-                }}
-                onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--color-crimson)"; e.currentTarget.style.color = "var(--color-crimson)"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--color-border)"; e.currentTarget.style.color = "var(--color-text-muted)"; }}
-              >
-                <i className="fa-solid fa-plus me-2"></i>Add Another File
-              </button>
-
-              <div style={{ fontSize: "0.78rem", color: "var(--color-text-muted)", marginBottom: "1.5rem" }}>
-                Accepted: XLSX, CSV, SAV (SPSS), DTA (Stata), PDF, DOCX
-              </div>
+              <FileUploadList
+                uploads={uploads}
+                fileTypes={FILE_TYPES}
+                accept=".xlsx,.xls,.csv,.sav,.dta,.pdf,.docx"
+                acceptHint="XLSX, CSV, SAV (SPSS), DTA (Stata), PDF, DOCX"
+                idPrefix="da"
+              />
 
               <div className="d-flex gap-2 flex-wrap">
                 <button type="button" className="btn-outline-gold"
-                  onClick={() => { setError(""); setStep(1); }}>
+                  onClick={() => { setError(""); setStep(1); }} disabled={isSubmitting}>
                   <i className="fa-solid fa-arrow-left me-2"></i>Back
                 </button>
                 <button type="submit" className="btn-gold" disabled={isSubmitting}>
                   {isSubmitting
-                    ? <><span className="spinner-border spinner-border-sm me-2" role="status"></span>Submitting…</>
+                    ? <><Spinner size="sm" className="me-2" />Uploading…</>
                     : <><i className="fa-solid fa-paper-plane me-2"></i>Submit Order</>}
                 </button>
                 <button type="button" className="btn-outline-gold"

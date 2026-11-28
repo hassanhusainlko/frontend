@@ -1,0 +1,90 @@
+/* ====================================================
+   Order list
+   ==================================================== */
+
+.order-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+  background: #FFFFFF;
+  border: 1px solid var(--color-border);
+  border-left: 4px solid #9CA3AF; /* colour set inline from status */
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    box-shadow var(--transition-normal),
+    background var(--transition-fast),
+    transform var(--transition-fast);
+}
+.order-row:hover,
+.order-row:focus-visible {
+  color: inherit;
+  background: var(--color-primary-xsubtle);
+  box-shadow: var(--shadow-card-lg);
+  transform: translateX(3px);
+}
+
+.order-list-header {
+  align-items: center;
+  gap: 1rem;
+  /* match .order-row horizontal padding + 4px left border */
+  padding: 0 1.1rem 0 calc(1.1rem + 4px);
+  margin-bottom: 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+/* Shared column widths — header and rows must use the same classes */
+.order-col-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-xsubtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  font-size: 1.05rem;
+}
+.order-col-icon-blank { height: auto; background: none; }
+.order-col-main { flex: 1; min-width: 0; }
+.order-col-priority { width: 96px; flex-shrink: 0; }
+.order-col-amount { width: 84px; flex-shrink: 0; text-align: right; }
+.order-col-status { width: 190px; flex-shrink: 0; }
+.order-col-chevron { width: 16px; flex-shrink: 0; color: #9CA3AF; font-size: 0.75rem; }
+
+@media (max-width: 767.98px) {
+  .order-col-status { width: auto; }
+}
+
+.order-row-id { font-weight: 700; color: var(--color-primary-dark); font-size: 0.92rem; line-height: 1.3; }
+.order-row-service { font-size: 0.78rem; color: var(--color-text-muted); margin-top: 1px; }
+.order-row-amount { font-weight: 700; color: var(--color-primary-dark); font-size: 0.9rem; }
+.order-row-tbd { font-size: 0.78rem; color: var(--color-text-muted); font-style: italic; }
+
+.priority-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.73rem;
+  color: #4B5563;
+  background: rgba(107, 114, 128, 0.07);
+  border: 1px solid rgba(107, 114, 128, 0.14);
+  border-radius: var(--radius-pill);
+  padding: 0.22rem 0.6rem;
+  white-space: nowrap;
+}
+.priority-pill-urgent {
+  font-weight: 700;
+  color: #92400E;
+  background: rgba(217, 119, 6, 0.08);
+  border-color: rgba(217, 119, 6, 0.2);
+}
+.priority-pill-urgent i { font-size: 0.62rem; }

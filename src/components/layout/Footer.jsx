@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
-import "../../styles/variables.css";
+import { SITE } from "../../config/site";
+
+const socialLinks = SITE.social.filter((s) => s.url);
 
 export default function Footer() {
   return (
@@ -26,15 +28,15 @@ export default function Footer() {
               About TexScript
             </h5>
             <p style={{ color: "rgba(255,255,255,0.8)", fontSize: "0.88rem", lineHeight: 1.7 }}>
-              We provide professional typesetting services — specializing in LaTeX typesetting of scientific documents including Research Papers, Articles, Thesis, and Dissertations.
+              We provide professional LaTeX typesetting for research papers, articles, theses and dissertations, and statistical data analysis for academic and research projects.
             </p>
             <p style={{ color: "rgba(255,255,255,0.8)", fontSize: "0.88rem", lineHeight: 1.7 }}>
-              Every standard publisher prefers LaTeX-typeset documents. We deliver quality, precision, and speed — within time and cost-efficient manner.
+              Publisher-ready documents and reliable analysis — delivered on time and at a fair price.
             </p>
           </div>
 
           {/* Quick Links */}
-          <div className="col-6 col-lg-3 col-md-6">
+          <div className="col-12 col-sm-6 col-lg-3">
             <h5 style={{
               color: "#FFFFFF",
               fontFamily: "var(--font-heading)",
@@ -50,23 +52,14 @@ export default function Footer() {
                 { label: "Home", to: "/" },
                 { label: "Request a Quote", to: "/dashboard/quote-request" },
                 { label: "My Coupons", to: "/dashboard/coupons" },
-                { label: "Privacy Policy", to: "#" },
-                { label: "Refund Policy", to: "#" },
-                { label: "Terms & Conditions", to: "#" },
-                { label: "Contact Us", to: "#" },
+                { label: "Privacy Policy", to: "/privacy-policy" },
+                { label: "Refund Policy", to: "/refund-policy" },
+                { label: "Terms & Conditions", to: "/terms" },
+                { label: "Contact Us", to: "/contact" },
               ].map(({ label, to }) => (
                 <li key={label} className="mb-2">
-                  <Link
-                    to={to}
-                    style={{
-                      color: "rgba(255,255,255,0.75)",
-                      textDecoration: "none",
-                      transition: "color var(--transition-fast)",
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = "#FFFFFF")}
-                    onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255,255,255,0.75)")}
-                  >
-                    <i className="fa-solid fa-chevron-right me-2" style={{ fontSize: "0.65rem", opacity: 0.7 }}></i>
+                  <Link to={to} className="footer-link">
+                    <i className="fa-solid fa-chevron-right me-2" style={{ fontSize: "0.65rem", opacity: 0.7 }} aria-hidden="true"></i>
                     {label}
                   </Link>
                 </li>
@@ -75,52 +68,35 @@ export default function Footer() {
           </div>
 
           {/* Follow Us */}
-          <div className="col-6 col-lg-4 col-md-6">
-            <h5 style={{
-              color: "#FFFFFF",
-              fontFamily: "var(--font-heading)",
-              fontWeight: 700,
-              marginBottom: "0.75rem",
-              textTransform: "uppercase",
-              letterSpacing: "0.06em",
-            }}>
-              Follow Us
-            </h5>
-            <div className="d-flex gap-3 mb-4">
-              {[
-                { icon: "fa-facebook", label: "Facebook" },
-                { icon: "fa-twitter", label: "Twitter" },
-                { icon: "fa-linkedin", label: "LinkedIn" },
-                { icon: "fa-instagram", label: "Instagram" },
-              ].map(({ icon, label }) => (
-                <a
-                  key={icon}
-                  href="#"
-                  aria-label={label}
-                  style={{
-                    width: 40, height: 40,
-                    borderRadius: "50%",
-                    border: "1px solid rgba(255,255,255,0.35)",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    color: "rgba(255,255,255,0.75)",
-                    textDecoration: "none",
-                    transition: "all var(--transition-fast)",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = "rgba(255,255,255,0.2)";
-                    e.currentTarget.style.borderColor = "rgba(255,255,255,0.6)";
-                    e.currentTarget.style.color = "#FFFFFF";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = "transparent";
-                    e.currentTarget.style.borderColor = "rgba(255,255,255,0.35)";
-                    e.currentTarget.style.color = "rgba(255,255,255,0.75)";
-                  }}
-                >
-                  <i className={`fab ${icon}`}></i>
-                </a>
-              ))}
-            </div>
+          <div className="col-12 col-sm-6 col-lg-4">
+            {socialLinks.length > 0 && (
+              <>
+                <h5 style={{
+                  color: "#FFFFFF",
+                  fontFamily: "var(--font-heading)",
+                  fontWeight: 700,
+                  marginBottom: "0.75rem",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.06em",
+                }}>
+                  Follow Us
+                </h5>
+                <div className="d-flex gap-3 mb-4">
+                  {socialLinks.map(({ icon, label, url }) => (
+                    <a
+                      key={label}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={label}
+                      className="footer-social"
+                    >
+                      <i className={`fab ${icon}`} aria-hidden="true"></i>
+                    </a>
+                  ))}
+                </div>
+              </>
+            )}
 
             <div style={{
               background: "rgba(255,255,255,0.12)",
@@ -129,10 +105,12 @@ export default function Footer() {
               padding: "1rem",
             }}>
               <p style={{ color: "#FFFFFF", fontWeight: 600, marginBottom: "0.25rem", fontSize: "0.88rem" }}>
-                <i className="fa-solid fa-envelope me-2"></i>Get in Touch
+                <i className="fa-solid fa-envelope me-2" aria-hidden="true"></i>Get in Touch
               </p>
-              <p style={{ color: "rgba(255,255,255,0.8)", fontSize: "0.82rem", marginBottom: 0 }}>
-                support@texscript.com
+              <p style={{ fontSize: "0.85rem", marginBottom: 0, overflowWrap: "anywhere" }}>
+                <a href={`mailto:${SITE.supportEmail}`} className="footer-link">
+                  {SITE.supportEmail}
+                </a>
               </p>
             </div>
           </div>
@@ -140,8 +118,8 @@ export default function Footer() {
 
         <hr style={{ borderColor: "rgba(255,255,255,0.2)", margin: "2rem 0 1.25rem" }} />
 
-        <div className="text-center" style={{ color: "rgba(255,255,255,0.65)", fontSize: "0.82rem" }}>
-          © {new Date().getFullYear()} TexScript. All Rights Reserved.
+        <div className="text-center" style={{ color: "rgba(255,255,255,0.85)", fontSize: "0.82rem" }}>
+          © {new Date().getFullYear()} {SITE.name}. All Rights Reserved.
           <span className="mx-2">|</span>
           <span style={{ color: "rgba(255,255,255,0.85)" }}>
             Professional LaTeX &amp; Data Analysis Services

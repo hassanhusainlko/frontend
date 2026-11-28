@@ -1,21 +1,6 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { api } from "../../app/api";
 
-const baseQuery = fetchBaseQuery({
-  baseUrl: import.meta.env.VITE_API_URL || "http://localhost:8000",
-  prepareHeaders: (headers, { getState }) => {
-    const token = getState().auth?.token;
-    if (token) {
-      headers.set("Authorization", `Bearer ${token}`);
-    }
-    headers.set("Content-Type", "application/json");
-    return headers;
-  },
-});
-
-export const couponsApi = createApi({
-  reducerPath: "couponsApi",
-  baseQuery,
-  tagTypes: ["Coupons"],
+export const couponsApi = api.injectEndpoints({
   endpoints: (builder) => ({
     // POST /coupons/validate/
     validateCoupon: builder.mutation({

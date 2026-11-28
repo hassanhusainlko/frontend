@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useResetPasswordMutation } from "./authApi";
-import "../../styles/variables.css";
+import Spinner from "../../components/ui/Spinner";
 
 export default function PasswordReset() {
   const [email, setEmail] = useState("");
@@ -50,8 +50,8 @@ export default function PasswordReset() {
           >
             <i className="fa-solid fa-key" style={{ color: "#FFFFFF", fontSize: "1.5rem" }}></i>
           </div>
-          <h2>Reset Password</h2>
-          <p>Enter your email and we'll send you a reset link</p>
+          <h1>Reset Password</h1>
+          <p>Enter your email and we&apos;ll send you a reset link</p>
         </div>
 
         {submitted ? (
@@ -67,10 +67,10 @@ export default function PasswordReset() {
         ) : (
           <form onSubmit={handleSubmit} noValidate>
             <div className="mb-4">
-              <label className="form-label-royal">
+              <label className="form-label-royal" htmlFor="forgot-email-address">
                 <i className="fa-regular fa-envelope pe-2"></i>Email Address
               </label>
-              <input
+              <input id="forgot-email-address"
                 type="email"
                 className="form-control form-control-royal"
                 placeholder="Enter your registered email"
@@ -82,7 +82,7 @@ export default function PasswordReset() {
             </div>
 
             {error && (
-              <div className="alert-royal-error mb-3">{error}</div>
+              <div className="alert-royal-error mb-3" role="alert">{error}</div>
             )}
 
             <button
@@ -92,7 +92,7 @@ export default function PasswordReset() {
             >
               {isLoading ? (
                 <>
-                  <span className="spinner-border spinner-border-sm me-2" role="status"></span>
+                  <Spinner size="sm" className="me-2" />
                   Sending Reset Link...
                 </>
               ) : (

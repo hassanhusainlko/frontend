@@ -1,17 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
-import { useLogoutMutation } from "../../features/auth/authApi";
-import { logout } from "../../features/auth/authSlice";
-import logo from "/logo.png";
+import { logoutUser } from "../../features/auth/authApi";
 import "./nav.css";
-import "../../styles/variables.css";
 
 const HASH_LINKS = [
   { label: "About", id: "about" },
-  { label: "Services", id: "services" },
   { label: "Get Quote", id: "quote" },
   { label: "How We Work", id: "how-we-work" },
+];
+
+const SERVICE_LINKS = [
+  { label: "LaTeX Writing", to: "/services/latex-writing" },
+  { label: "Data Analysis", to: "/services/data-analysis" },
 ];
 
 export default function Nav() {
@@ -20,18 +21,17 @@ export default function Nav() {
   const dispatch = useDispatch();
   const token = useSelector((state) => state.auth.token);
   const isAuthenticated = Boolean(token);
-  const [logoutMutation] = useLogoutMutation();
   const [navOpen, setNavOpen] = useState(false);
 
-  const handleLogout = async () => {
-    try {
-      await logoutMutation().unwrap();
-    } catch {
-      // blacklist may fail if token already expired — still clear locally
-    }
-    dispatch(logout());
-    navigate("/login");
+  // Close the mobile menu whenever the route changes.
+  useEffect(() => {
     setNavOpen(false);
+  }, [location.pathname]);
+
+  const handleLogout = async () => {
+    setNavOpen(false);
+    await dispatch(logoutUser());
+    navigate("/login");
   };
 
   const scrollToSection = (e, sectionId) => {
@@ -52,26 +52,37 @@ export default function Nav() {
     location.pathname === "/" && location.hash === `#${id}`;
 
   return (
-    <nav className="navbar navbar-expand-lg fixed-top custom-navbar">
+    <nav className="navbar navbar-expand-xl fixed-top custom-navbar" aria-label="Main">
       <div className="container-fluid">
         <Link className="navbar-brand" to="/">
-          <img src={logo} alt="Logo" className="logo" />
+          <img src="/logo.png" alt="TexScript home" className="logo" width="118" height="42" />
         </Link>
 
         <button
+          type="button"
           className="navbar-toggler border-0"
-          onClick={() => setNavOpen(!navOpen)}
+          onClick={() => setNavOpen((open) => !open)}
+          aria-controls="main-nav"
+          aria-expanded={navOpen}
+          aria-label={navOpen ? "Close menu" : "Open menu"}
         >
-          <i className={`fa-solid ${navOpen ? "fa-xmark" : "fa-bars"}`}></i>
+          <i className={`fa-solid ${navOpen ? "fa-xmark" : "fa-bars"}`} aria-hidden="true"></i>
         </button>
 
-        <div className={`collapse navbar-collapse ${navOpen ? "show" : ""}`}>
+        <div id="main-nav" className={`collapse navbar-collapse ${navOpen ? "show" : ""}`}>
           <ul className="navbar-nav mx-auto nav-links">
             <li>
               <NavLink to="/" end className="nav-item-link">
                 Home
               </NavLink>
             </li>
+            {SERVICE_LINKS.map(({ label, to }) => (
+              <li key={to}>
+                <NavLink to={to} className="nav-item-link">
+                  {label}
+                </NavLink>
+              </li>
+            ))}
             {HASH_LINKS.map(({ label, id }) => (
               <li key={id}>
                 <a
@@ -87,12 +98,9 @@ export default function Nav() {
 
           <div className="nav-actions">
             {!isAuthenticated ? (
-              <button
-                className="btn-primary"
-                onClick={() => navigate("/login")}
-              >
+              <Link to="/login" className="nav-btn-primary">
                 Sign In
-              </button>
+              </Link>
             ) : (
               <>
                 <NavLink to="/dashboard" className="nav-item-link">
@@ -105,7 +113,7 @@ export default function Nav() {
                   Coupons
                 </NavLink>
 
-                <button className="btn-outline" onClick={handleLogout}>
+                <button type="button" className="nav-btn-outline" onClick={handleLogout}>
                   Logout
                 </button>
               </>

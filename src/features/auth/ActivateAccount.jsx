@@ -1,15 +1,20 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useActivateAccountMutation } from "./authApi";
-import "../../styles/variables.css";
 
 export default function ActivateAccount() {
   const { uid, token } = useParams();
   const [activateAccount] = useActivateAccountMutation();
   const [status, setStatus] = useState("loading"); // 'loading' | 'success' | 'error'
   const [errorMsg, setErrorMsg] = useState("");
+  // Activation links are single-use; StrictMode's double effect would otherwise
+  // submit twice and report "already used".
+  const submitted = useRef(false);
 
   useEffect(() => {
+    if (submitted.current) return;
+    submitted.current = true;
+
     if (!uid || !token) {
       setStatus("error");
       setErrorMsg("Invalid activation link.");
@@ -28,7 +33,7 @@ export default function ActivateAccount() {
             "This activation link is invalid or has already been used."
         );
       });
-  }, [uid, token]);
+  }, [uid, token, activateAccount]);
 
   return (
     <div className="auth-page">
@@ -54,13 +59,13 @@ export default function ActivateAccount() {
             <i className="fa-solid fa-circle-check" style={{ color: "#a7f3d0", fontSize: "2rem" }}></i>
           )}
           {status === "error" && (
-            <i className="fa-solid fa-circle-xmark" style={{ color: "#fca5a5", fontSize: "2rem" }}></i>
+            <i className="fa-solid fa-circle-xmark" style={{ color: "#FFFFFF", fontSize: "2rem" }} aria-hidden="true"></i>
           )}
         </div>
 
         {status === "loading" && (
           <>
-            <h2 className="section-heading-gold mb-2">Activating Account…</h2>
+            <h1 className="section-heading-gold auth-status-title mb-2">Activating Account…</h1>
             <p style={{ color: "var(--color-text-muted)" }}>
               Please wait while we verify your activation link.
             </p>
@@ -69,9 +74,9 @@ export default function ActivateAccount() {
 
         {status === "success" && (
           <>
-            <h2 style={{ color: "#a7f3d0", fontFamily: "var(--font-heading)" }} className="mb-2">
+            <h1 className="auth-status-title auth-status-success mb-2">
               Account Activated!
-            </h2>
+            </h1>
             <p style={{ color: "var(--color-text-muted)", marginBottom: "1.5rem" }}>
               Your account has been successfully activated. You can now sign in.
             </p>
@@ -83,9 +88,9 @@ export default function ActivateAccount() {
 
         {status === "error" && (
           <>
-            <h2 style={{ color: "#fca5a5", fontFamily: "var(--font-heading)" }} className="mb-2">
+            <h1 className="auth-status-title auth-status-error mb-2">
               Activation Failed
-            </h2>
+            </h1>
             <p style={{ color: "var(--color-text-muted)", marginBottom: "1.5rem" }}>
               {errorMsg}
             </p>

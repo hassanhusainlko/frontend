@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import "../../styles/variables.css";
 
 const SERVICES = [
   {
@@ -66,9 +65,9 @@ export default function DataAnalysis() {
                     borderRadius: 2,
                   }}
                 ></div>
-                <h2 className="section-heading-gold mb-0">
+                <p className="section-heading-gold mb-0 h5">
                   Medical Research Statistics
-                </h2>
+                </p>
               </div>
               <h1
                 className="section-heading-gold mb-3"
@@ -148,15 +147,7 @@ export default function DataAnalysis() {
             {SERVICES.map(({ icon, title, desc }) => (
               <div key={title} className="col-12 col-sm-6 col-lg-4">
                 <div
-                  className="card-royal p-4 h-100"
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = "translateY(-4px)";
-                    e.currentTarget.style.boxShadow = "var(--shadow-card-lg)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = "";
-                    e.currentTarget.style.boxShadow = "";
-                  }}
+                  className="card-royal card-lift p-4 h-100"
                   style={{
                     transition:
                       "transform var(--transition-normal), box-shadow var(--transition-normal)",
@@ -260,16 +251,6 @@ export default function DataAnalysis() {
                         textAlign: "center",
                         transition:
                           "border-color var(--transition-fast), box-shadow var(--transition-fast)",
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.borderColor =
-                          "var(--color-primary)";
-                        e.currentTarget.style.boxShadow = "var(--shadow-focus)";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.borderColor =
-                          "var(--color-border)";
-                        e.currentTarget.style.boxShadow = "";
                       }}
                     >
                       <i
@@ -403,18 +384,7 @@ export default function DataAnalysis() {
             </p>
             <Link
               to="/orders/create-data-analysis"
-              className="btn-gold text-decoration-none"
-              style={{
-                background: "#FFFFFF",
-                color: "var(--color-primary-dark)",
-                boxShadow: "0 4px 16px rgba(0,0,0,0.15)",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = "#F5F3FF";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = "#FFFFFF";
-              }}
+              className="btn-gold btn-on-dark text-decoration-none"
             >
               Start Your Order <i className="fa-solid fa-arrow-right ms-2"></i>
             </Link>

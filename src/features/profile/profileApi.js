@@ -1,17 +1,4 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { setProfile, setProfileStatus, setProfileError } from "./profileSlice";
-
-const baseQuery = fetchBaseQuery({
-  baseUrl: import.meta.env.VITE_API_URL || "http://localhost:8000",
-  prepareHeaders: (headers, { getState }) => {
-    const token = getState().auth.token;
-    if (token) {
-      headers.set("Authorization", `Bearer ${token}`);
-    }
-    headers.set("Content-Type", "application/json");
-    return headers;
-  },
-});
+import { api } from "../../app/api";
 
 const mapProfileFromApi = (p) => ({
   userType: p.user_type,
@@ -35,31 +22,13 @@ const mapProfileToApi = (p) => ({
   job_title: p.jobTitle,
 });
 
-export const profileApi = createApi({
-  reducerPath: "profileApi",
-  baseQuery,
-  tagTypes: ["Profile"],
+export const profileApi = api.injectEndpoints({
   endpoints: (builder) => ({
+    // GET /profile/me/ — 404 means the profile hasn't been created yet
     getProfile: builder.query({
       query: () => "/profile/me/",
       providesTags: ["Profile"],
-      transformResponse: (response) => mapProfileFromApi(response),
-      async onQueryStarted(arg, { dispatch, queryFulfilled }) {
-        try {
-          dispatch(setProfileStatus("loading"));
-          const { data } = await queryFulfilled;
-          dispatch(setProfile(data));
-          dispatch(setProfileStatus("succeeded"));
-          dispatch(setProfileError(null));
-        } catch (err) {
-          dispatch(setProfileStatus("failed"));
-          dispatch(
-            setProfileError(
-              err?.data?.detail || err?.data?.message || "Failed to load profile"
-            )
-          );
-        }
-      },
+      transformResponse: mapProfileFromApi,
     }),
 
     createProfile: builder.mutation({
@@ -68,23 +37,8 @@ export const profileApi = createApi({
         method: "POST",
         body: mapProfileToApi(profileData),
       }),
+      transformResponse: mapProfileFromApi,
       invalidatesTags: ["Profile"],
-      async onQueryStarted(arg, { dispatch, queryFulfilled }) {
-        try {
-          dispatch(setProfileStatus("loading"));
-          const { data } = await queryFulfilled;
-          dispatch(setProfile(mapProfileFromApi(data)));
-          dispatch(setProfileStatus("succeeded"));
-          dispatch(setProfileError(null));
-        } catch (err) {
-          dispatch(setProfileStatus("failed"));
-          dispatch(
-            setProfileError(
-              err?.data?.detail || err?.data?.message || "Failed to create profile"
-            )
-          );
-        }
-      },
     }),
 
     updateProfile: builder.mutation({
@@ -93,23 +47,8 @@ export const profileApi = createApi({
         method: "PATCH",
         body: mapProfileToApi(partialProfile),
       }),
+      transformResponse: mapProfileFromApi,
       invalidatesTags: ["Profile"],
-      async onQueryStarted(arg, { dispatch, queryFulfilled }) {
-        try {
-          dispatch(setProfileStatus("loading"));
-          const { data } = await queryFulfilled;
-          dispatch(setProfile(mapProfileFromApi(data)));
-          dispatch(setProfileStatus("succeeded"));
-          dispatch(setProfileError(null));
-        } catch (err) {
-          dispatch(setProfileStatus("failed"));
-          dispatch(
-            setProfileError(
-              err?.data?.detail || err?.data?.message || "Failed to update profile"
-            )
-          );
-        }
-      },
     }),
   }),
 });

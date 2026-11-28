@@ -1,15 +1,14 @@
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "./useAuth";
-import { Navigate, useLocation } from "react-router-dom";
 
+/** Protects a route subtree; unauthenticated users go to /login and come back after. */
 export default function RequireAuth({ children }) {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated } = useAuth();
   const location = useLocation();
-
-  if (loading) return <div>Loading...</div>;
 
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  return children;
+  return children ?? <Outlet />;
 }

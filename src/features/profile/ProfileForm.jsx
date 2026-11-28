@@ -1,10 +1,10 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   useGetProfileQuery,
   useCreateProfileMutation,
   useUpdateProfileMutation,
 } from "./profileApi";
-import "../../styles/variables.css";
+import Spinner from "../../components/ui/Spinner";
 
 const EMPTY_FORM = {
   userType: "",
@@ -27,8 +27,8 @@ export default function ProfileForm() {
     error,
   } = useGetProfileQuery();
 
-  // 404 â†’ profile doesn't exist yet â†’ create mode
-  // 200 â†’ profile found â†’ update mode
+  // 404 → profile doesn't exist yet → create mode
+  // 200 → profile found → update mode
   const isCreateMode = isError && error?.status === 404;
   const isUpdateMode = isSuccess && profileData != null;
   const isOtherError  = isError && error?.status !== 404;
@@ -84,20 +84,20 @@ export default function ProfileForm() {
     }
   };
 
-  // â”€â”€ Loading state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Loading state ─────────────────────────────────────────────
   if (isLoading || isFetching) {
     return (
       <div className="text-center py-4">
         <div className="spinner-royal mx-auto"></div>
-        <p className="text-royal-muted mt-2">Loading profileâ€¦</p>
+        <p className="text-royal-muted mt-2">Loading profile…</p>
       </div>
     );
   }
 
-  // â”€â”€ Non-404 fetch error â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Non-404 fetch error ───────────────────────────────────────
   if (isOtherError) {
     return (
-      <div className="alert-royal-error">
+      <div className="alert-royal-error" role="alert">
         <i className="fa-solid fa-circle-exclamation me-2"></i>
         Could not load profile. {error?.data?.detail || "Please try again later."}
       </div>
@@ -106,15 +106,15 @@ export default function ProfileForm() {
 
   const inputClass = "form-control form-control-royal mb-0";
 
-  // â”€â”€ Form (create or update) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Form (create or update) ───────────────────────────────────
   return (
     <form onSubmit={handleSubmit}>
       {/* Mode indicator */}
       <div className="d-flex align-items-center gap-2 mb-4 pb-3" style={{ borderBottom: "1px solid var(--color-border)" }}>
         <div style={{
           width: 32, height: 32, borderRadius: "50%",
-          background: isCreateMode ? "rgba(124,58,237,0.1)" : "rgba(39,174,96,0.1)",
-          border: `1px solid ${isCreateMode ? "rgba(124,58,237,0.3)" : "rgba(39,174,96,0.3)"}`,
+          background: isCreateMode ? "rgba(var(--brand-rgb),0.1)" : "rgba(39,174,96,0.1)",
+          border: `1px solid ${isCreateMode ? "rgba(var(--brand-rgb),0.3)" : "rgba(39,174,96,0.3)"}`,
           display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
         }}>
           <i
@@ -128,7 +128,7 @@ export default function ProfileForm() {
           </div>
           <div style={{ color: "var(--color-text-muted)", fontSize: "0.78rem" }}>
             {isCreateMode
-              ? "No profile found â€” fill in your details below."
+              ? "No profile found — fill in your details below."
               : "Your profile is set up. Edit any field and save."}
           </div>
         </div>
@@ -136,8 +136,8 @@ export default function ProfileForm() {
 
       {/* User Type */}
       <div className="mb-3">
-        <label className="form-label-royal">User Type</label>
-        <select
+        <label className="form-label-royal" htmlFor="profile-user-type">User Type</label>
+        <select id="profile-user-type"
           name="userType"
           className="form-select form-select-royal"
           value={form.userType}
@@ -152,34 +152,34 @@ export default function ProfileForm() {
       {/* Contact */}
       <div className="row g-3 mb-3">
         <div className="col-sm-12 col-md-6">
-          <label className="form-label-royal">Mobile Number</label>
-          <input name="mobileNumber" type="text" className={inputClass}
+          <label className="form-label-royal" htmlFor="profile-mobile-number">Mobile Number</label>
+          <input id="profile-mobile-number" name="mobileNumber" type="text" className={inputClass}
             value={form.mobileNumber} onChange={handleChange} placeholder="+91 98765 43210" />
         </div>
         <div className="col-sm-12 col-md-6">
-          <label className="form-label-royal">WhatsApp Number</label>
-          <input name="whatsappNumber" type="text" className={inputClass}
+          <label className="form-label-royal" htmlFor="profile-whatsapp-number">WhatsApp Number</label>
+          <input id="profile-whatsapp-number" name="whatsappNumber" type="text" className={inputClass}
             value={form.whatsappNumber} onChange={handleChange} placeholder="+91 98765 43210" />
         </div>
       </div>
 
       {/* Country */}
       <div className="mb-3">
-        <label className="form-label-royal">Country</label>
-        <input name="country" type="text" className={inputClass}
+        <label className="form-label-royal" htmlFor="profile-country">Country</label>
+        <input id="profile-country" name="country" type="text" className={inputClass}
           value={form.country} onChange={handleChange} placeholder="e.g. India" />
       </div>
 
       {/* Academic */}
       <div className="row g-3 mb-3">
         <div className="col-sm-12 col-md-6">
-          <label className="form-label-royal">Highest Degree</label>
-          <input name="highestDegree" type="text" className={inputClass}
+          <label className="form-label-royal" htmlFor="profile-highest-degree">Highest Degree</label>
+          <input id="profile-highest-degree" name="highestDegree" type="text" className={inputClass}
             value={form.highestDegree} onChange={handleChange} placeholder="e.g. PhD, MSc" />
         </div>
         <div className="col-sm-12 col-md-6">
-          <label className="form-label-royal">Institute / University</label>
-          <input name="institute" type="text" className={inputClass}
+          <label className="form-label-royal" htmlFor="profile-institute-university">Institute / University</label>
+          <input id="profile-institute-university" name="institute" type="text" className={inputClass}
             value={form.institute} onChange={handleChange} placeholder="Institute name" />
         </div>
       </div>
@@ -187,25 +187,25 @@ export default function ProfileForm() {
       {/* Professional */}
       <div className="row g-3 mb-4">
         <div className="col-sm-12 col-md-6">
-          <label className="form-label-royal">Company</label>
-          <input name="company" type="text" className={inputClass}
+          <label className="form-label-royal" htmlFor="profile-company">Company</label>
+          <input id="profile-company" name="company" type="text" className={inputClass}
             value={form.company} onChange={handleChange} placeholder="Company name" />
         </div>
         <div className="col-sm-12 col-md-6">
-          <label className="form-label-royal">Job Title</label>
-          <input name="jobTitle" type="text" className={inputClass}
+          <label className="form-label-royal" htmlFor="profile-job-title">Job Title</label>
+          <input id="profile-job-title" name="jobTitle" type="text" className={inputClass}
             value={form.jobTitle} onChange={handleChange} placeholder="e.g. Data Scientist" />
         </div>
       </div>
 
-      {serverError    && <div className="alert-royal-error mb-3">{serverError}</div>}
+      {serverError    && <div className="alert-royal-error mb-3" role="alert">{serverError}</div>}
       {successMessage && <div className="alert-royal-success mb-3">{successMessage}</div>}
 
       <button type="submit" className="btn-gold w-100" disabled={isSaving}>
         {isSaving ? (
           <>
-            <span className="spinner-border spinner-border-sm me-2" role="status"></span>
-            {isCreateMode ? "Creatingâ€¦" : "Savingâ€¦"}
+            <Spinner size="sm" className="me-2" />
+            {isCreateMode ? "Creating…" : "Saving…"}
           </>
         ) : (
           <>

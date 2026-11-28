@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useGetMyCouponsQuery, useValidateCouponMutation } from "./couponsApi";
-import "../../styles/variables.css";
+import Spinner from "../../components/ui/Spinner";
 
 function CouponCard({ coupon }) {
   const [copied, setCopied] = useState(false);
@@ -17,24 +17,7 @@ function CouponCard({ coupon }) {
   };
 
   return (
-    <div style={{
-      background: "#FFFFFF",
-      border: "1px solid var(--color-border)",
-      borderRadius: "var(--radius-md)",
-      borderLeft: "4px solid var(--color-primary)",
-      boxShadow: "var(--shadow-card)",
-      overflow: "hidden",
-      transition: "box-shadow var(--transition-normal), transform var(--transition-normal)",
-    }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.boxShadow = "var(--shadow-card-lg)";
-        e.currentTarget.style.transform = "translateY(-2px)";
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.boxShadow = "var(--shadow-card)";
-        e.currentTarget.style.transform = "translateY(0)";
-      }}
-    >
+    <div className="coupon-card">
       {/* Header strip */}
       <div style={{
         background: "var(--color-primary-xsubtle)",
@@ -86,9 +69,9 @@ function CouponCard({ coupon }) {
               display: "inline-flex",
               alignItems: "center",
               gap: "0.25rem",
-              background: "rgba(124,58,237,0.08)",
+              background: "rgba(var(--brand-rgb),0.08)",
               color: "var(--color-primary)",
-              border: "1px solid rgba(124,58,237,0.2)",
+              border: "1px solid rgba(var(--brand-rgb),0.2)",
               borderRadius: "var(--radius-pill)",
               padding: "0.2rem 0.65rem",
               fontSize: "0.78rem",
@@ -171,9 +154,7 @@ export default function MyCoupons() {
         {/* Page title */}
         <div className="d-flex align-items-center gap-3 mb-4">
           <div style={{ width: 4, height: 32, background: "var(--gradient-royal)", borderRadius: 2 }}></div>
-          <h4 style={{ color: "var(--color-text-primary)", fontFamily: "var(--font-heading)", margin: 0 }}>
-            My Coupons
-          </h4>
+          <h1 className="page-title">My Coupons</h1>
         </div>
 
         {/* ── Available Coupons ── */}
@@ -181,7 +162,7 @@ export default function MyCoupons() {
           <div className="d-flex align-items-center gap-2 mb-4">
             <div style={{
               width: 36, height: 36, borderRadius: "var(--radius-sm)",
-              background: "rgba(124,58,237,0.08)",
+              background: "rgba(var(--brand-rgb),0.08)",
               display: "flex", alignItems: "center", justifyContent: "center",
             }}>
               <i className="fa-solid fa-gift" style={{ color: "var(--color-primary)", fontSize: "0.95rem" }}></i>
@@ -202,7 +183,7 @@ export default function MyCoupons() {
           )}
 
           {isError && (
-            <div className="alert-royal-error">
+            <div className="alert-royal-error" role="alert">
               <i className="fa-solid fa-circle-exclamation me-2"></i>
               Failed to load coupons. Please try again later.
             </div>
@@ -212,7 +193,7 @@ export default function MyCoupons() {
             <div className="text-center py-5">
               <div style={{
                 width: 64, height: 64, borderRadius: "50%",
-                background: "rgba(124,58,237,0.07)",
+                background: "rgba(var(--brand-rgb),0.07)",
                 display: "flex", alignItems: "center", justifyContent: "center",
                 margin: "0 auto 1rem",
               }}>
@@ -243,7 +224,7 @@ export default function MyCoupons() {
           <div className="d-flex align-items-center gap-2 mb-1">
             <div style={{
               width: 36, height: 36, borderRadius: "var(--radius-sm)",
-              background: "rgba(124,58,237,0.08)",
+              background: "rgba(var(--brand-rgb),0.08)",
               display: "flex", alignItems: "center", justifyContent: "center",
             }}>
               <i className="fa-solid fa-magnifying-glass" style={{ color: "var(--color-primary)", fontSize: "0.9rem" }}></i>
@@ -261,10 +242,10 @@ export default function MyCoupons() {
           <form onSubmit={handleValidate}>
             <div className="row g-3 mb-3">
               <div className="col-12 col-sm-6">
-                <label className="form-label-royal">
+                <label className="form-label-royal" htmlFor="coupon-coupon-code">
                   <i className="fa-solid fa-ticket me-2"></i>Coupon Code
                 </label>
-                <input
+                <input id="coupon-coupon-code"
                   type="text"
                   className="form-control form-control-royal"
                   placeholder="e.g. REF-ABCD1234"
@@ -274,10 +255,10 @@ export default function MyCoupons() {
                 />
               </div>
               <div className="col-12 col-sm-6">
-                <label className="form-label-royal">
+                <label className="form-label-royal" htmlFor="coupon-order-amount">
                   <i className="fa-solid fa-indian-rupee-sign me-2"></i>Order Amount (₹)
                 </label>
-                <input
+                <input id="coupon-order-amount"
                   type="number"
                   className="form-control form-control-royal"
                   placeholder="e.g. 5000"
@@ -289,7 +270,7 @@ export default function MyCoupons() {
             </div>
 
             {validationError && (
-              <div className="alert-royal-error mb-3">
+              <div className="alert-royal-error mb-3" role="alert">
                 <i className="fa-solid fa-circle-xmark me-2"></i>
                 {validationError}
               </div>
@@ -322,7 +303,7 @@ export default function MyCoupons() {
 
             <button type="submit" className="btn-gold" disabled={isValidating}>
               {isValidating ? (
-                <><span className="spinner-border spinner-border-sm me-2" role="status"></span>Checking…</>
+                <><Spinner size="sm" className="me-2" />Checking…</>
               ) : (
                 <><i className="fa-solid fa-magnifying-glass me-2"></i>Check Coupon</>
               )}

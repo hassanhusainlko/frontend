@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { useResetPasswordConfirmMutation } from "./authApi";
-import "../../styles/variables.css";
+import PasswordInput from "../../components/ui/PasswordInput";
+import Spinner from "../../components/ui/Spinner";
 
 export default function PasswordResetConfirm() {
   const { uid, token } = useParams();
@@ -10,8 +11,6 @@ export default function PasswordResetConfirm() {
   const [form, setForm] = useState({ new_password: "", re_new_password: "" });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
-  const [showPw, setShowPw] = useState(false);
-  const [showConfirmPw, setShowConfirmPw] = useState(false);
   const [resetPasswordConfirm, { isLoading }] = useResetPasswordConfirmMutation();
 
   const onChange = (e) => {
@@ -80,42 +79,23 @@ export default function PasswordResetConfirm() {
           >
             <i className="fa-solid fa-lock-open" style={{ color: "#FFFFFF", fontSize: "1.5rem" }}></i>
           </div>
-          <h2>Set New Password</h2>
+          <h1>Set New Password</h1>
           <p>Choose a strong password for your account</p>
         </div>
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="mb-3">
-            <label className="form-label-royal">
+            <label className="form-label-royal" htmlFor="reset-new-password">
               <i className="fa-solid fa-lock pe-2"></i>New Password
             </label>
-            <div style={{ position: "relative" }}>
-              <input
-                type={showPw ? "text" : "password"}
-                name="new_password"
-                value={form.new_password}
-                onChange={onChange}
-                className={`form-control form-control-royal ${errors.new_password ? "border-danger" : ""}`}
-                placeholder="Min. 8 characters"
-                autoComplete="new-password"
-                style={{ paddingRight: "2.6rem" }}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPw((v) => !v)}
-                tabIndex={-1}
-                style={{
-                  position: "absolute", right: 10, top: "50%",
-                  transform: "translateY(-50%)",
-                  background: "none", border: "none", cursor: "pointer",
-                  color: "var(--color-text-muted)", padding: "0 2px",
-                  lineHeight: 1,
-                }}
-                aria-label={showPw ? "Hide password" : "Show password"}
-              >
-                <i className={`fa-solid ${showPw ? "fa-eye-slash" : "fa-eye"}`}></i>
-              </button>
-            </div>
+            <PasswordInput id="reset-new-password"
+              name="new_password"
+              value={form.new_password}
+              onChange={onChange}
+              className={`${errors.new_password ? "border-danger" : ""}`}
+              placeholder="Min. 8 characters"
+              autoComplete="new-password"
+            />
             {errors.new_password && (
               <div className="text-danger" style={{ fontSize: "0.8rem", marginTop: 4 }}>
                 {errors.new_password}
@@ -124,36 +104,17 @@ export default function PasswordResetConfirm() {
           </div>
 
           <div className="mb-4">
-            <label className="form-label-royal">
+            <label className="form-label-royal" htmlFor="reset-confirm-new-password">
               <i className="fa-solid fa-lock pe-2"></i>Confirm New Password
             </label>
-            <div style={{ position: "relative" }}>
-              <input
-                type={showConfirmPw ? "text" : "password"}
-                name="re_new_password"
-                value={form.re_new_password}
-                onChange={onChange}
-                className={`form-control form-control-royal ${errors.re_new_password ? "border-danger" : ""}`}
-                placeholder="Repeat your new password"
-                autoComplete="new-password"
-                style={{ paddingRight: "2.6rem" }}
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPw((v) => !v)}
-                tabIndex={-1}
-                style={{
-                  position: "absolute", right: 10, top: "50%",
-                  transform: "translateY(-50%)",
-                  background: "none", border: "none", cursor: "pointer",
-                  color: "var(--color-text-muted)", padding: "0 2px",
-                  lineHeight: 1,
-                }}
-                aria-label={showConfirmPw ? "Hide password" : "Show password"}
-              >
-                <i className={`fa-solid ${showConfirmPw ? "fa-eye-slash" : "fa-eye"}`}></i>
-              </button>
-            </div>
+            <PasswordInput id="reset-confirm-new-password"
+              name="re_new_password"
+              value={form.re_new_password}
+              onChange={onChange}
+              className={`${errors.re_new_password ? "border-danger" : ""}`}
+              placeholder="Repeat your new password"
+              autoComplete="new-password"
+            />
             {errors.re_new_password && (
               <div className="text-danger" style={{ fontSize: "0.8rem", marginTop: 4 }}>
                 {errors.re_new_password}
@@ -162,7 +123,7 @@ export default function PasswordResetConfirm() {
           </div>
 
           {serverError && (
-            <div className="alert-royal-error mb-3">{serverError}</div>
+            <div className="alert-royal-error mb-3" role="alert">{serverError}</div>
           )}
 
           <button
@@ -172,7 +133,7 @@ export default function PasswordResetConfirm() {
           >
             {isLoading ? (
               <>
-                <span className="spinner-border spinner-border-sm me-2" role="status"></span>
+                <Spinner size="sm" className="me-2" />
                 Resetting Password...
               </>
             ) : (

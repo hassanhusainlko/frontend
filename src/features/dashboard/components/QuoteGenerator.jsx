@@ -1,5 +1,4 @@
 import { useNavigate } from "react-router-dom";
-import "../../../styles/variables.css";
 
 export default function QuoteGenerator() {
   const navigate = useNavigate();
@@ -8,7 +7,7 @@ export default function QuoteGenerator() {
     <div
       className="card-royal p-4 mb-4"
       style={{
-        background: "linear-gradient(135deg, var(--color-bg-card) 0%, rgba(139,0,0,0.15) 100%)",
+        background: "linear-gradient(135deg, var(--color-bg-card) 0%, rgba(var(--brand-rgb), 0.08) 100%)",
         border: "1px solid var(--color-border-gold)",
       }}
     >
@@ -25,12 +24,12 @@ export default function QuoteGenerator() {
             flexShrink: 0,
           }}
         >
-          <i className="fa-solid fa-file-invoice-dollar" style={{ color: "var(--color-gold)", fontSize: "1.1rem" }}></i>
+          <i className="fa-solid fa-file-invoice-dollar" style={{ color: "#FFFFFF", fontSize: "1.1rem" }} aria-hidden="true"></i>
         </div>
         <div className="flex-grow-1">
-          <h5 style={{ color: "var(--color-gold)", marginBottom: "0.25rem", fontFamily: "var(--font-heading)" }}>
+          <h2 style={{ color: "var(--color-primary-dark)", marginBottom: "0.25rem", fontFamily: "var(--font-heading)", fontSize: "1.2rem" }}>
             Request a Custom Quote
-          </h5>
+          </h2>
           <p className="text-royal-muted mb-3" style={{ fontSize: "0.88rem" }}>
             Upload your document and get a personalized price estimate from our team within 24 hours.
           </p>

@@ -1,66 +1,37 @@
 import { Link } from "react-router-dom";
 import { useGetOrdersQuery } from "../../orders/ordersApi";
-import "../../../styles/variables.css";
+import StatusBadge from "../../../components/ui/StatusBadge";
+import Spinner from "../../../components/ui/Spinner";
+import { SERVICE_LABELS, getPriorityLabel } from "../../../constants/orderTypes";
 
-const STATUS_BADGE = {
-  pending:                { bg: "rgba(217,119,6,0.08)",   color: "#B45309",  border: "rgba(217,119,6,0.22)" },
-  confirmed:              { bg: "rgba(37,99,235,0.07)",   color: "#1D4ED8",  border: "rgba(37,99,235,0.2)" },
-  in_progress:            { bg: "rgba(124,58,237,0.08)",  color: "#6D28D9",  border: "rgba(124,58,237,0.22)" },
-  awaiting_token_payment: { bg: "rgba(217,119,6,0.08)",   color: "#B45309",  border: "rgba(217,119,6,0.22)" },
-  preview_submitted:      { bg: "rgba(124,58,237,0.08)",  color: "#6D28D9",  border: "rgba(124,58,237,0.22)" },
-  awaiting_final_payment: { bg: "rgba(217,119,6,0.08)",   color: "#B45309",  border: "rgba(217,119,6,0.22)" },
-  completed:              { bg: "rgba(5,150,105,0.08)",   color: "#047857",  border: "rgba(5,150,105,0.25)" },
-  delivered:              { bg: "rgba(5,150,105,0.08)",   color: "#047857",  border: "rgba(5,150,105,0.25)" },
-};
-
-function StatusBadge({ status }) {
-  const s = STATUS_BADGE[status] || { bg: "rgba(0,0,0,0.05)", color: "#6B7280", border: "rgba(0,0,0,0.12)" };
-  return (
-    <span style={{
-      padding: "1.rem 0.6rem",
-      borderRadius: "var(--radius-pill)",
-      fontSize: "0.72rem",
-      fontWeight: 600,
-      background: s.bg,
-      color: s.color,
-      border: `1px solid ${s.border}`,
-      whiteSpace: "nowrap",
-    }}>
-      {status?.replace(/_/g, " ") || "unknown"}
-    </span>
-  );
-}
-
-export default function OrdersList({ onSelectOrder, selectedOrderId }) {
-  const { data: orders = [], isLoading, error } = useGetOrdersQuery();
+export default function OrdersList() {
+  const { data: orders = [], isLoading, error, refetch } = useGetOrdersQuery();
 
   return (
     <div className="card-royal p-4 h-100">
       <div className="d-flex align-items-center justify-content-between mb-3">
-        <h6 style={{ color: "var(--color-text-primary)", fontWeight: 700, margin: 0 }}>
-          <i className="fa-solid fa-list-check me-2" style={{ color: "var(--color-crimson)" }}></i>Recent Orders
-        </h6>
-        <Link to="/dashboard/orders" style={{ color: "var(--color-crimson)", fontSize: "0.78rem", textDecoration: "none", fontWeight: 600 }}>
-          View all <i className="fa-solid fa-arrow-right ms-1"></i>
+        <h2 style={{ color: "var(--color-text-primary)", fontWeight: 700, margin: 0, fontSize: "1rem" }}>
+          <i className="fa-solid fa-list-check me-2" style={{ color: "var(--color-crimson)" }} aria-hidden="true"></i>Recent Orders
+        </h2>
+        <Link to="/dashboard/orders" className="text-link-brand">
+          View all <i className="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
         </Link>
       </div>
 
-      {isLoading && (
-        <div className="d-flex align-items-center gap-2" style={{ color: "var(--color-text-muted)", fontSize: "0.85rem" }}>
-          <div className="spinner-royal" style={{ width: 16, height: 16, borderWidth: 2 }}></div>
-          Loading orders…
-        </div>
-      )}
+      {isLoading && <Spinner size="sm" label="Loading orders…" className="text-royal-muted" />}
 
       {error && (
-        <div className="alert-royal-error" style={{ fontSize: "0.83rem", padding: "0.6rem 0.9rem" }}>
+        <div className="alert-royal-error d-flex align-items-center justify-content-between gap-2" role="alert" style={{ fontSize: "0.83rem", padding: "0.6rem 0.9rem" }}>
           Failed to load orders.
+          <button type="button" className="btn-outline-gold" style={{ fontSize: "0.75rem", padding: "0.2rem 0.75rem" }} onClick={refetch}>
+            Retry
+          </button>
         </div>
       )}
 
       {!isLoading && !error && orders.length === 0 && (
         <div className="text-center py-3">
-          <i className="fa-solid fa-inbox" style={{ color: "#CCCCCC", fontSize: "2rem", marginBottom: "0.5rem", display: "block" }}></i>
+          <i className="fa-solid fa-inbox" style={{ color: "#C4C4C4", fontSize: "2rem", marginBottom: "0.5rem", display: "block" }} aria-hidden="true"></i>
           <p className="text-royal-muted mb-2" style={{ fontSize: "0.85rem" }}>No orders placed yet.</p>
           <Link to="/dashboard/quote-request" className="btn-gold" style={{ textDecoration: "none", fontSize: "0.8rem", padding: "0.4rem 1.2rem" }}>
             Get a Quote
@@ -69,53 +40,26 @@ export default function OrdersList({ onSelectOrder, selectedOrderId }) {
       )}
 
       {!isLoading && !error && orders.length > 0 && (
-        <div style={{ maxHeight: 280, overflowY: "auto", overflowX: "hidden" }}>
-          {orders.slice(0, 8).map((order) => {
-            const isSelected = selectedOrderId === order.id;
-            return (
-              <div
-                key={order.id}
-                onClick={() => onSelectOrder && onSelectOrder(order)}
-                style={{
-                  padding: "0.65rem 0.75rem",
-                  marginBottom: "0.4rem",
-                  borderRadius: "var(--radius-sm)",
-                  background: isSelected ? "rgba(124,58,237,0.07)" : "#FAFAFA",
-                  border: `1px solid ${isSelected ? "var(--color-crimson)" : "var(--color-border)"}`,
-                  cursor: "pointer",
-                  transition: "background 0.15s, border-color 0.15s",
-                }}
-                onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.background = "#F5F5F5"; }}
-                onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.background = "#FAFAFA"; }}
-              >
-                <div className="d-flex justify-content-between align-items-center">
-                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <span style={{ color: "var(--color-crimson)", fontWeight: 700, fontSize: "0.82rem" }}>
-                      #{order.id}
-                    </span>
-                    <span style={{
-                      padding: "0.1rem 0.45rem",
-                      borderRadius: "var(--radius-sm)",
-                      fontSize: "0.68rem",
-                      background: "rgba(124,58,237,0.07)",
-                      color: "var(--color-text-muted)",
-                      border: "1px solid var(--color-border)",
-                      textTransform: "capitalize",
-                    }}>
-                      {order.service_category?.replace(/_/g, " ") || order.order_type || "—"}
+        <ul className="recent-orders">
+          {orders.slice(0, 8).map((order) => (
+            <li key={order.id}>
+              <Link to={`/dashboard/orders/${order.id}`} className="recent-order">
+                <div className="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                  <div className="d-flex align-items-center gap-2">
+                    <span className="recent-order-id">#{order.id}</span>
+                    <span className="recent-order-service">
+                      {SERVICE_LABELS[order.service_category] || order.service_category?.replace(/_/g, " ") || "—"}
                     </span>
                   </div>
-                  <StatusBadge status={order.status || order.order_status} />
+                  <StatusBadge status={order.status} size="sm" />
                 </div>
                 {order.priority && (
-                  <div style={{ marginTop: "0.25rem", color: "var(--color-text-muted)", fontSize: "0.75rem" }}>
-                    Priority: {order.priority}
-                  </div>
+                  <div className="recent-order-meta">Priority: {getPriorityLabel(order.priority)}</div>
                 )}
-              </div>
-            );
-          })}
-        </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

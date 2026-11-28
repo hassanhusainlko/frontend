@@ -1,19 +1,25 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import HeroBanner from "./Slide";
 import About from "./About";
 import HowWeWork from "./HowWeWork";
-// import Slider from "./Slide";
 import Quote from "./Quote";
-import Nav from "../../components/layout/Nav";
-import Footer from "../../components/layout/Footer";
-import HeroBanner from "./Slide";
+
 export default function Home() {
+  const { hash } = useLocation();
+
+  // Support deep links like /#quote (also used by the navbar from other pages).
+  useEffect(() => {
+    if (!hash) return;
+    document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth" });
+  }, [hash]);
+
   return (
     <>
-      <div>
-        <HeroBanner />
-        <About />
-        <HowWeWork />
-        <Quote />
-      </div>
+      <HeroBanner />
+      <About />
+      <HowWeWork />
+      <Quote />
     </>
   );
 }

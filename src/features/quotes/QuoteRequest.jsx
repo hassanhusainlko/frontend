@@ -5,39 +5,10 @@ import {
   useUploadQuoteFileMutation,
   useAcceptQuoteMutation,
 } from "./quoteApi";
-import "../../styles/variables.css";
+import Spinner from "../../components/ui/Spinner";
+import StepIndicator from "../../components/ui/StepIndicator";
 
 const STEPS = ["Service Info", "Details", "Upload & Accept"];
-
-function StepIndicator({ current }) {
-  return (
-    <div className="d-flex align-items-center mb-4" style={{ maxWidth: 420, margin: "0 auto 1.5rem" }}>
-      {STEPS.map((label, idx) => {
-        const stepNum = idx + 1;
-        const isDone = stepNum < current;
-        const isActive = stepNum === current;
-        return (
-          <div key={stepNum} className="d-flex align-items-center flex-grow-1">
-            <div style={{ textAlign: "center", minWidth: 80 }}>
-              <div
-                className={`wizard-step-dot ${isActive ? "active" : ""} ${isDone ? "done" : ""}`}
-                style={{ margin: "0 auto 0.3rem" }}
-              >
-                {isDone ? <i className="fa-solid fa-check" style={{ fontSize: "0.7rem" }}></i> : stepNum}
-              </div>
-              <div style={{ fontSize: "0.72rem", color: isActive ? "var(--color-gold)" : "var(--color-text-muted)" }}>
-                {label}
-              </div>
-            </div>
-            {idx < STEPS.length - 1 && (
-              <div className={`wizard-step-line ${isDone ? "done" : ""}`}></div>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
 
 export default function QuoteRequest() {
   const navigate = useNavigate();
@@ -128,33 +99,33 @@ export default function QuoteRequest() {
   const selectClass = "form-select form-select-royal";
 
   return (
-    <div style={{ padding: "2rem 1rem" }}>
+    <div className="page-shell">
       <div style={{ maxWidth: 760, margin: "0 auto" }}>
-      <h2 className="section-heading-gold mb-4" style={{ textAlign: "center" }}>
+      <h1 className="page-title text-center mb-4">
         <i className="fa-solid fa-file-invoice me-2"></i>Request a Quote
-      </h2>
+      </h1>
 
       <div className="card-royal p-4">
-        <StepIndicator current={step} />
+        <StepIndicator steps={STEPS} current={step} maxWidth={420} />
 
-        {error && <div className="alert-royal-error mb-3">{error}</div>}
+        {error && <div className="alert-royal-error mb-3" role="alert">{error}</div>}
 
         {/* ─── STEP 1 ─── */}
         {step === 1 && (
           <form onSubmit={submitStep1}>
             <div className="mb-3">
-              <label className="form-label-royal">Your Name</label>
-              <input name="name" type="text" className={inputClass}
+              <label className="form-label-royal" htmlFor="quote-your-name">Your Name</label>
+              <input id="quote-your-name" name="name" type="text" className={inputClass}
                 placeholder="John Doe" value={step1.name} onChange={handleStep1Change} />
             </div>
             <div className="mb-3">
-              <label className="form-label-royal">Email Address</label>
-              <input name="email" type="email" className={inputClass}
+              <label className="form-label-royal" htmlFor="quote-email-address">Email Address</label>
+              <input id="quote-email-address" name="email" type="email" className={inputClass}
                 placeholder="john@example.com" value={step1.email} onChange={handleStep1Change} />
             </div>
             <div className="mb-3">
-              <label className="form-label-royal">Service Category</label>
-              <select name="service_category" className={selectClass}
+              <label className="form-label-royal" htmlFor="quote-service-category">Service Category</label>
+              <select id="quote-service-category" name="service_category" className={selectClass}
                 value={step1.service_category} onChange={handleStep1Change}>
                 <option value="">Select a service</option>
                 <option value="latex">LaTeX Services</option>
@@ -162,10 +133,10 @@ export default function QuoteRequest() {
               </select>
             </div>
             <div className="mb-4">
-              <label className="form-label-royal">
+              <label className="form-label-royal" htmlFor="quote-description-optional">
                 Description <span style={{ color: "var(--color-text-muted)" }}>(optional)</span>
               </label>
-              <textarea name="description" className={inputClass} rows={3}
+              <textarea id="quote-description-optional" name="description" className={inputClass} rows={3}
                 placeholder="Brief notes about your work…"
                 value={step1.description} onChange={handleStep1Change}></textarea>
             </div>
@@ -179,8 +150,8 @@ export default function QuoteRequest() {
         {step === 2 && step1.service_category === "latex" && (
           <form onSubmit={submitStep2}>
             <div className="mb-3">
-              <label className="form-label-royal">Conversion Type</label>
-              <select name="conversion_type" className={selectClass}
+              <label className="form-label-royal" htmlFor="quote-conversion-type">Conversion Type</label>
+              <select id="quote-conversion-type" name="conversion_type" className={selectClass}
                 value={step2.conversion_type || ""} onChange={handleStep2Change}>
                 <option value="">Select conversion type</option>
                 <option value="word_to_latex">Word to LaTeX</option>
@@ -191,25 +162,25 @@ export default function QuoteRequest() {
             </div>
             <div className="row g-3 mb-3">
               <div className="col-sm-6">
-                <label className="form-label-royal">Estimated Pages</label>
-                <input name="estimated_pages" type="number" min="1" className={inputClass}
+                <label className="form-label-royal" htmlFor="quote-estimated-pages">Estimated Pages</label>
+                <input id="quote-estimated-pages" name="estimated_pages" type="number" min="1" className={inputClass}
                   placeholder="e.g. 15" value={step2.estimated_pages || ""} onChange={handleStep2Change} />
               </div>
               <div className="col-sm-6">
-                <label className="form-label-royal">Figures / Tables Count</label>
-                <input name="figures_tables_count" type="number" min="0" className={inputClass}
+                <label className="form-label-royal" htmlFor="quote-figures-tables-count">Figures / Tables Count</label>
+                <input id="quote-figures-tables-count" name="figures_tables_count" type="number" min="0" className={inputClass}
                   placeholder="e.g. 5" value={step2.figures_tables_count || ""} onChange={handleStep2Change} />
               </div>
             </div>
             <div className="row g-3 mb-3">
               <div className="col-sm-6">
-                <label className="form-label-royal">Journal Template</label>
-                <input name="journal_template" type="text" className={inputClass}
+                <label className="form-label-royal" htmlFor="quote-journal-template">Journal Template</label>
+                <input id="quote-journal-template" name="journal_template" type="text" className={inputClass}
                   placeholder="e.g. IEEE, Elsevier" value={step2.journal_template || ""} onChange={handleStep2Change} />
               </div>
               <div className="col-sm-6">
-                <label className="form-label-royal">Bibliography Style</label>
-                <select name="bibliography_style" className={selectClass}
+                <label className="form-label-royal" htmlFor="quote-bibliography-style">Bibliography Style</label>
+                <select id="quote-bibliography-style" name="bibliography_style" className={selectClass}
                   value={step2.bibliography_style || ""} onChange={handleStep2Change}>
                   <option value="">Select style</option>
                   <option value="apa">APA</option>
@@ -222,8 +193,8 @@ export default function QuoteRequest() {
               </div>
             </div>
             <div className="mb-4">
-              <label className="form-label-royal">Special Instructions</label>
-              <textarea name="special_instructions" className={inputClass} rows={2}
+              <label className="form-label-royal" htmlFor="quote-special-instructions">Special Instructions</label>
+              <textarea id="quote-special-instructions" name="special_instructions" className={inputClass} rows={2}
                 placeholder="Double-column format, specific font, etc."
                 value={step2.special_instructions || ""} onChange={handleStep2Change}></textarea>
             </div>
@@ -233,7 +204,7 @@ export default function QuoteRequest() {
               </button>
               <button type="submit" className="btn-gold" disabled={isRequesting}>
                 {isRequesting ? (
-                  <><span className="spinner-border spinner-border-sm me-2" role="status"></span>Submitting…</>
+                  <><Spinner size="sm" className="me-2" />Submitting…</>
                 ) : (
                   <>Submit Request <i className="fa-solid fa-paper-plane ms-2"></i></>
                 )}
@@ -246,8 +217,8 @@ export default function QuoteRequest() {
         {step === 2 && step1.service_category === "data_analysis" && (
           <form onSubmit={submitStep2}>
             <div className="mb-3">
-              <label className="form-label-royal">Data Type</label>
-              <select name="data_type" className={selectClass}
+              <label className="form-label-royal" htmlFor="quote-data-type">Data Type</label>
+              <select id="quote-data-type" name="data_type" className={selectClass}
                 value={step2.data_type || ""} onChange={handleStep2Change}>
                 <option value="">Select data type</option>
                 <option value="excel">Excel</option>
@@ -259,15 +230,15 @@ export default function QuoteRequest() {
               </select>
             </div>
             <div className="mb-3">
-              <label className="form-label-royal">Analysis Objective</label>
-              <textarea name="analysis_objective" className={inputClass} rows={3}
+              <label className="form-label-royal" htmlFor="quote-analysis-objective">Analysis Objective</label>
+              <textarea id="quote-analysis-objective" name="analysis_objective" className={inputClass} rows={3}
                 placeholder="e.g. Find monthly sales trends and forecast next quarter"
                 value={step2.analysis_objective || ""} onChange={handleStep2Change}></textarea>
             </div>
             <div className="row g-3 mb-3">
               <div className="col-sm-6">
-                <label className="form-label-royal">Charts Required?</label>
-                <select name="charts_required" className={selectClass}
+                <label className="form-label-royal" htmlFor="quote-charts-required">Charts Required?</label>
+                <select id="quote-charts-required" name="charts_required" className={selectClass}
                   value={step2.charts_required || ""} onChange={handleStep2Change}>
                   <option value="">Select</option>
                   <option value="yes">Yes</option>
@@ -275,8 +246,8 @@ export default function QuoteRequest() {
                 </select>
               </div>
               <div className="col-sm-6">
-                <label className="form-label-royal">Report Format</label>
-                <select name="report_format" className={selectClass}
+                <label className="form-label-royal" htmlFor="quote-report-format">Report Format</label>
+                <select id="quote-report-format" name="report_format" className={selectClass}
                   value={step2.report_format || ""} onChange={handleStep2Change}>
                   <option value="">Select format</option>
                   <option value="pdf">PDF</option>
@@ -287,8 +258,8 @@ export default function QuoteRequest() {
               </div>
             </div>
             <div className="mb-4">
-              <label className="form-label-royal">Additional Notes</label>
-              <textarea name="additional_notes" className={inputClass} rows={2}
+              <label className="form-label-royal" htmlFor="quote-additional-notes">Additional Notes</label>
+              <textarea id="quote-additional-notes" name="additional_notes" className={inputClass} rows={2}
                 placeholder="e.g. Include regression and ANOVA"
                 value={step2.additional_notes || ""} onChange={handleStep2Change}></textarea>
             </div>
@@ -298,7 +269,7 @@ export default function QuoteRequest() {
               </button>
               <button type="submit" className="btn-gold" disabled={isRequesting}>
                 {isRequesting ? (
-                  <><span className="spinner-border spinner-border-sm me-2" role="status"></span>Submitting…</>
+                  <><Spinner size="sm" className="me-2" />Submitting…</>
                 ) : (
                   <>Submit Request <i className="fa-solid fa-paper-plane ms-2"></i></>
                 )}
@@ -323,8 +294,8 @@ export default function QuoteRequest() {
               </h6>
               <form onSubmit={handleUpload}>
                 <div className="mb-3">
-                  <label className="form-label-royal">Select File</label>
-                  <input
+                  <label className="form-label-royal" htmlFor="quote-select-file">Select File</label>
+                  <input id="quote-select-file"
                     type="file"
                     className="form-control form-control-royal"
                     onChange={(e) => setFile(e.target.files[0])}
@@ -341,7 +312,7 @@ export default function QuoteRequest() {
                 ) : (
                   <button type="submit" className="btn-outline-gold mb-3" disabled={isUploading}>
                     {isUploading ? (
-                      <><span className="spinner-border spinner-border-sm me-2" role="status"></span>Uploading…</>
+                      <><Spinner size="sm" className="me-2" />Uploading…</>
                     ) : (
                       <><i className="fa-solid fa-upload me-2"></i>Upload File</>
                     )}
@@ -358,7 +329,7 @@ export default function QuoteRequest() {
               </p>
               <button className="btn-gold" onClick={handleAccept} disabled={isAccepting}>
                 {isAccepting ? (
-                  <><span className="spinner-border spinner-border-sm me-2" role="status"></span>Accepting…</>
+                  <><Spinner size="sm" className="me-2" />Accepting…</>
                 ) : (
                   <><i className="fa-solid fa-circle-check me-2"></i>Accept Quote & Create Order</>
                 )}

@@ -1,11 +1,11 @@
-﻿import { Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import ProfileForm from "./ProfileForm";
-import "../../styles/variables.css";
+import { useGetProfileQuery } from "./profileApi";
 
 export default function ProfilePage() {
   const user = useSelector((state) => state.auth.user);
-  const profile = useSelector((state) => state.profile.data);
+  const { data: profile } = useGetProfileQuery();
 
   const displayName = user?.first_name
     ? `${user.first_name} ${user.last_name || ""}`.trim()
@@ -14,14 +14,14 @@ export default function ProfilePage() {
   const avatarLetter = displayName.charAt(0).toUpperCase();
 
   return (
-    <div style={{ padding: "2rem 1rem" }}>
+    <div className="page-shell">
       <div style={{ maxWidth: 960, margin: "0 auto" }}>
-      <h2 className="section-heading-gold mb-4" style={{ textAlign: "center" }}>
+      <h1 className="page-title text-center mb-4">
         <i className="fa-regular fa-id-badge me-2"></i>My Profile
-      </h2>
+      </h1>
 
       <div className="row g-4">
-        {/* Left â€” Avatar + Summary */}
+        {/* Left — Avatar + Summary */}
         <div className="col-12 col-md-4 col-lg-3">
           <div className="card-royal p-4 text-center">
             {/* Avatar */}
@@ -38,7 +38,7 @@ export default function ProfilePage() {
                 fontSize: "2rem",
                 fontWeight: 700,
                 color: "#FFFFFF",
-                border: "2px solid rgba(124,58,237,0.3)",
+                border: "2px solid rgba(var(--brand-rgb),0.3)",
                 boxShadow: "var(--shadow-card)",
               }}
             >
@@ -49,7 +49,7 @@ export default function ProfilePage() {
               {displayName}
             </h5>
             <p className="text-royal-muted mb-1" style={{ fontSize: "0.85rem" }}>
-              {user?.email || "â€”"}
+              {user?.email || "—"}
             </p>
 
             {profile?.userType && (
@@ -57,7 +57,7 @@ export default function ProfilePage() {
                 className="badge mt-1"
                 style={{
                   background: "var(--gradient-gold)",
-                  color: "#1A0A0A",
+                  color: "#FFFFFF",
                   borderRadius: "var(--radius-pill)",
                   padding: "0.3rem 0.9rem",
                   fontSize: "0.78rem",
@@ -117,7 +117,7 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* Right â€” Profile Form */}
+        {/* Right — Profile Form */}
         <div className="col-12 col-md-8 col-lg-9">
           <div className="card-royal p-4">
             <h5 style={{ fontSize: "1.1rem", color: "var(--color-text-primary)", fontWeight: 700, marginBottom: "1rem" }}>

@@ -1,24 +1,9 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { api } from "../../app/api";
 
-const baseQuery = fetchBaseQuery({
-  baseUrl: import.meta.env.VITE_API_URL || "http://localhost:8000",
-  prepareHeaders: (headers, { getState }) => {
-    const token = getState().auth?.token;
-    if (token) {
-      headers.set("Authorization", `Bearer ${token}`);
-    }
-    headers.set("Content-Type", "application/json");
-    return headers;
-  },
-});
-
-export const paymentsApi = createApi({
-  reducerPath: "paymentsApi",
-  baseQuery,
+export const paymentsApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    // POST /payments/create/{order_id}/
-    // payment_type: "token" | "final"
-    // Returns: { payment_session_id, order_id }
+    // POST /payments/create/{order_id}/  body: { payment_type: "token" | "final" }
+    // → { payment_session_id, order_id }
     createPayment: builder.mutation({
       query: ({ orderId, payment_type }) => ({
         url: `/payments/create/${orderId}/`,

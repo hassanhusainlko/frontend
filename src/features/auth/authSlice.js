@@ -1,11 +1,12 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { readStoredToken } from "./session";
 
-const tokenFromStorage = localStorage.getItem("access_token");
-
+// Only the short-lived access token lives in JS. The refresh token is an
+// HttpOnly cookie managed by the backend. Persistence to localStorage is
+// handled by a store subscription (see app/store.js), keeping reducers pure.
 const initialState = {
   user: null,
-  token: tokenFromStorage || null,
-  status: "loading",
+  token: readStoredToken(),
 };
 
 const authSlice = createSlice({
@@ -15,27 +16,18 @@ const authSlice = createSlice({
     setCredentials(state, action) {
       const { user, token } = action.payload;
       if (user !== undefined) state.user = user;
-      if (token !== undefined) {
-        state.token = token;
-        localStorage.setItem("access_token", token); // keep LS in sync
-      }
+      if (token !== undefined) state.token = token;
     },
-    logout(state) {
+    tokenRefreshed(state, action) {
+      state.token = action.payload;
+    },
+    loggedOut(state) {
       state.user = null;
       state.token = null;
-      state.status = "loading";
-    },
-    setStatus(state, action) {
-      state.status = action.payload;
-    },
-    loadFromStorage(state) {
-      const storedToken = localStorage.getItem("access_token");
-      if (storedToken) state.token = storedToken;
     },
   },
 });
 
-export const { setCredentials, logout, setStatus, loadFromStorage } =
-  authSlice.actions;
+export const { setCredentials, tokenRefreshed, loggedOut } = authSlice.actions;
 
 export default authSlice.reducer;

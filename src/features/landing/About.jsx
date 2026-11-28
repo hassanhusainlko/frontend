@@ -1,5 +1,4 @@
-import about_us from "/about_us.png";
-import "../../styles/variables.css";
+import about_us from "../../assets/about_us.webp";
 
 const WHY_US = [
   { icon: "fa-user-graduate", title: "Expert Typesetters", desc: "Our team consists of subject experts skilled in mathematics, symbols, notations, and operators, ensuring accuracy and professionalism." },
@@ -20,7 +19,7 @@ export default function About() {
               <h2 className="section-heading-gold mb-0">About Us</h2>
             </div>
             <p style={{ color: "var(--color-text-muted)", lineHeight: 1.8, marginBottom: "1rem" }}>
-              We at <strong style={{ color: "var(--color-text-primary)" }}>texscript.com</strong> provide professional typesetting services,
+              We at <strong style={{ color: "var(--color-text-primary)" }}>TexScript</strong> provide professional typesetting services,
               specializing in LaTeX for scientific documents such as research papers, articles, theses,
               dissertations, and more.
             </p>
@@ -53,8 +52,12 @@ export default function About() {
           <div className="col-12 col-lg-5 text-center">
             <img
               src={about_us}
+              width={590}
+              height={398}
+              loading="lazy"
+              decoding="async"
               className="img-fluid rounded"
-              alt="About Us"
+              alt="A team of professionals in business attire"
               style={{
                 maxHeight: 400,
                 objectFit: "cover",
@@ -80,11 +83,7 @@ export default function About() {
           <div className="row g-4 mb-5">
             {WHY_US.map(({ icon, title, desc }) => (
               <div key={title} className="col-12 col-sm-6 col-lg-3">
-                <div className="card-royal p-4 h-100 text-center"
-                  style={{ transition: "transform var(--transition-normal), box-shadow var(--transition-normal)" }}
-                  onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.boxShadow = "var(--shadow-card-lg)"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; }}
-                >
+                <div className="card-royal card-lift p-4 h-100 text-center">
                   <div style={{
                     width: 56, height: 56, borderRadius: "50%",
                     background: "var(--gradient-royal)",
@@ -109,9 +108,9 @@ export default function About() {
             border: "1px solid rgba(255,255,255,0.15)",
             boxShadow: "var(--shadow-card-lg)",
           }}>
-            <h4 style={{ color: "#FFFFFF", fontFamily: "var(--font-heading)", marginBottom: "0.5rem" }}>
-              Here you'll find online Typing Services as per your Needs!
-            </h4>
+            <h3 style={{ color: "#FFFFFF", fontFamily: "var(--font-heading)", marginBottom: "0.5rem", fontSize: "1.5rem" }}>
+              Publication-ready documents and reliable analysis, tailored to your project.
+            </h3>
             <p style={{ color: "rgba(255,255,255,0.82)", marginBottom: 0, fontSize: "0.9rem" }}>
               Professional, timely, and confidential — every time.
             </p>

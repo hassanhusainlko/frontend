@@ -1,8 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { useSelector } from "react-redux";
-import "../../styles/variables.css";
+import { PRIORITY_OPTIONS, getPriorityLabel } from "../../constants/orderTypes";
+
+// Indicative only — the real price comes from the quote request.
+const RATE_PER_PAGE = { standard: 5, urgent: 10 }; // ₹
+// Turnaround per block of up to 30 pages, on normal working days.
+const PAGES_PER_BLOCK = 30;
+const DAYS_PER_BLOCK = { standard: [3, 4], urgent: [1, 2] };
 
 export default function Quote() {
   const token = useSelector((state) => state.auth.token);
@@ -21,9 +26,12 @@ export default function Quote() {
     const pages = Number(form.pages);
     if (!form.documentType || !form.serviceType || !pages) return;
 
-    const multiplier = form.serviceType === "Urgent" ? 10 : 5;
-    const daysMultiplier = form.serviceType === "Urgent" ? 2 : 4;
-    setResult({ price: pages * multiplier, days: pages * daysMultiplier });
+    const blocks = Math.ceil(pages / PAGES_PER_BLOCK);
+    const [minDays, maxDays] = DAYS_PER_BLOCK[form.serviceType];
+    setResult({
+      price: pages * RATE_PER_PAGE[form.serviceType],
+      days: `${blocks * minDays}–${blocks * maxDays}`,
+    });
   };
 
   const selectClass = "form-select form-select-royal";
@@ -47,8 +55,8 @@ export default function Quote() {
           <form onSubmit={handleSubmit}>
             <div className="row g-3 align-items-end">
               <div className="col-12 col-sm-6 col-lg-3">
-                <label className="form-label-royal">Document Type</label>
-                <select name="documentType" className={selectClass} value={form.documentType} onChange={handleChange}>
+                <label className="form-label-royal" htmlFor="quote-calc-document-type">Document Type</label>
+                <select id="quote-calc-document-type" name="documentType" className={selectClass} value={form.documentType} onChange={handleChange}>
                   <option value="">Select type</option>
                   <option>Research Paper</option>
                   <option>Thesis</option>
@@ -56,16 +64,17 @@ export default function Quote() {
                 </select>
               </div>
               <div className="col-12 col-sm-6 col-lg-3">
-                <label className="form-label-royal">Service Type</label>
-                <select name="serviceType" className={selectClass} value={form.serviceType} onChange={handleChange}>
+                <label className="form-label-royal" htmlFor="quote-calc-service-type">Service Type</label>
+                <select id="quote-calc-service-type" name="serviceType" className={selectClass} value={form.serviceType} onChange={handleChange}>
                   <option value="">Select priority</option>
-                  <option>Regular</option>
-                  <option>Urgent</option>
+                  {PRIORITY_OPTIONS.map((p) => (
+                    <option key={p.value} value={p.value}>{p.label}</option>
+                  ))}
                 </select>
               </div>
               <div className="col-12 col-sm-6 col-lg-3">
-                <label className="form-label-royal">Number of Pages</label>
-                <input type="number" name="pages" min="1" className={inputClass}
+                <label className="form-label-royal" htmlFor="quote-calc-number-of-pages">Number of Pages</label>
+                <input id="quote-calc-number-of-pages" type="number" name="pages" min="1" className={inputClass}
                   placeholder="e.g. 15" value={form.pages} onChange={handleChange} />
               </div>
               <div className="col-12 col-sm-6 col-lg-3">
@@ -77,11 +86,9 @@ export default function Quote() {
           </form>
 
           {result && (
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, ease: "easeOut" }}
-              className="mt-4 p-4"
+            <div
+              className="mt-4 p-4 fade-up"
+              aria-live="polite"
               style={{
                 background: "var(--gradient-royal)",
                 borderRadius: "var(--radius-md)",
@@ -92,23 +99,23 @@ export default function Quote() {
                 <div className="col-12 col-md-8">
                   <div className="d-flex gap-4 flex-wrap">
                     <div>
-                      <div style={{ color: "rgba(255,255,255,0.7)", fontSize: "0.78rem" }}>Document Type</div>
+                      <div style={{ color: "rgba(255,255,255,0.85)", fontSize: "0.78rem" }}>Document Type</div>
                       <div style={{ color: "#FFFFFF", fontWeight: 600 }}>{form.documentType}</div>
                     </div>
                     <div>
-                      <div style={{ color: "rgba(255,255,255,0.7)", fontSize: "0.78rem" }}>Priority</div>
-                      <div style={{ color: "#FFFFFF", fontWeight: 600 }}>{form.serviceType}</div>
+                      <div style={{ color: "rgba(255,255,255,0.85)", fontSize: "0.78rem" }}>Priority</div>
+                      <div style={{ color: "#FFFFFF", fontWeight: 600 }}>{getPriorityLabel(form.serviceType)}</div>
                     </div>
                     <div>
-                      <div style={{ color: "rgba(255,255,255,0.7)", fontSize: "0.78rem" }}>Est. Price</div>
+                      <div style={{ color: "rgba(255,255,255,0.85)", fontSize: "0.78rem" }}>Est. Price</div>
                       <div style={{ color: "#FFFFFF", fontWeight: 700, fontSize: "1.1rem" }}>₹{result.price}</div>
                     </div>
                     <div>
-                      <div style={{ color: "rgba(255,255,255,0.7)", fontSize: "0.78rem" }}>Delivery</div>
+                      <div style={{ color: "rgba(255,255,255,0.85)", fontSize: "0.78rem" }}>Est. Delivery</div>
                       <div style={{ color: "rgba(255,255,255,0.9)", fontWeight: 600 }}>{result.days} Business Days</div>
                     </div>
                   </div>
-                  <p style={{ color: "rgba(255,255,255,0.65)", marginBottom: 0, marginTop: "0.5rem", fontSize: "0.78rem" }}>
+                  <p style={{ color: "rgba(255,255,255,0.85)", marginBottom: 0, marginTop: "0.5rem", fontSize: "0.8rem" }}>
                     * This is a rough estimate. For exact pricing, use the full quote request.
                   </p>
                 </div>
@@ -132,7 +139,7 @@ export default function Quote() {
                   </Link>
                 </div>
               </div>
-            </motion.div>
+            </div>
           )}
         </div>
       </div>

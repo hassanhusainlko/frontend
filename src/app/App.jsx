@@ -1,9 +1,17 @@
-import React from "react";
+import { useLocation } from "react-router-dom";
 import AppRoutes from "./routes.jsx";
-import { useDispatch } from "react-redux";
-import { loadFromStorage } from "../features/auth/authSlice.js";
-import { useEffect } from "react";
+import ErrorBoundary from "../components/ErrorBoundary.jsx";
+import { usePageTitle } from "../hooks/usePageTitle";
+import { useSessionBootstrap } from "../features/auth/useSessionBootstrap";
 
 export default function App() {
-  return <AppRoutes />;
+  const { pathname } = useLocation();
+  usePageTitle();
+  useSessionBootstrap();
+
+  return (
+    <ErrorBoundary resetKey={pathname}>
+      <AppRoutes />
+    </ErrorBoundary>
+  );
 }
