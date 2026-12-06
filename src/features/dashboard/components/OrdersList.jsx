@@ -1,66 +1,82 @@
 import { Link } from "react-router-dom";
-import { useGetOrdersQuery } from "../../orders/ordersApi";
 import StatusBadge from "../../../components/ui/StatusBadge";
-import Spinner from "../../../components/ui/Spinner";
-import { SERVICE_LABELS, getPriorityLabel } from "../../../constants/orderTypes";
+import { getServiceIcon, getServiceLabel } from "../../orders/orderFlow";
+import { formatDate, formatINR } from "../../../utils/format";
 
-export default function OrdersList() {
-  const { data: orders = [], isLoading, error, refetch } = useGetOrdersQuery();
+const RECENT_LIMIT = 5;
+
+/** Most recent orders on the dashboard. Data comes from the parent's orders query. */
+export default function OrdersList({ orders, isLoading, isError }) {
+  const recent = orders.slice(0, RECENT_LIMIT);
 
   return (
-    <div className="card-royal p-4 h-100">
-      <div className="d-flex align-items-center justify-content-between mb-3">
-        <h2 style={{ color: "var(--color-text-primary)", fontWeight: 700, margin: 0, fontSize: "1rem" }}>
-          <i className="fa-solid fa-list-check me-2" style={{ color: "var(--color-crimson)" }} aria-hidden="true"></i>Recent Orders
+    <section className="panel" aria-labelledby="recent-orders-title">
+      <div className="panel-head">
+        <h2 id="recent-orders-title" className="panel-title">
+          <span className="panel-title-icon" aria-hidden="true"><i className="fa-solid fa-clock-rotate-left"></i></span>
+          Recent orders
         </h2>
-        <Link to="/dashboard/orders" className="text-link-brand">
-          View all <i className="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
-        </Link>
+        {orders.length > 0 && (
+          <Link to="/dashboard/orders" className="btn-text">
+            View all<span className="visually-hidden"> orders</span>
+            <i className="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          </Link>
+        )}
       </div>
 
-      {isLoading && <Spinner size="sm" label="Loading orders…" className="text-royal-muted" />}
-
-      {error && (
-        <div className="alert-royal-error d-flex align-items-center justify-content-between gap-2" role="alert" style={{ fontSize: "0.83rem", padding: "0.6rem 0.9rem" }}>
-          Failed to load orders.
-          <button type="button" className="btn-outline-gold" style={{ fontSize: "0.75rem", padding: "0.2rem 0.75rem" }} onClick={refetch}>
-            Retry
-          </button>
+      {isLoading && (
+        <div role="status" aria-label="Loading orders">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="mini-order" aria-hidden="true">
+              <span className="skel" style={{ width: 40, height: 40, borderRadius: 8 }} />
+              <div>
+                <span className="skel mb-2" style={{ width: "40%", height: 14 }} />
+                <span className="skel" style={{ width: "60%", height: 12 }} />
+              </div>
+              <span className="skel" style={{ width: 90, height: 22, borderRadius: 999 }} />
+            </div>
+          ))}
         </div>
       )}
 
-      {!isLoading && !error && orders.length === 0 && (
-        <div className="text-center py-3">
-          <i className="fa-solid fa-inbox" style={{ color: "#C4C4C4", fontSize: "2rem", marginBottom: "0.5rem", display: "block" }} aria-hidden="true"></i>
-          <p className="text-royal-muted mb-2" style={{ fontSize: "0.85rem" }}>No orders placed yet.</p>
-          <Link to="/dashboard/quote-request" className="btn-gold" style={{ textDecoration: "none", fontSize: "0.8rem", padding: "0.4rem 1.2rem" }}>
-            Get a Quote
-          </Link>
+      {isError && <p className="panel-body panel-hint mb-0">Orders couldn&apos;t be loaded.</p>}
+
+      {!isLoading && !isError && orders.length === 0 && (
+        <div className="empty-state">
+          <div className="empty-state-icon" aria-hidden="true"><i className="fa-solid fa-inbox"></i></div>
+          <h3>No orders yet</h3>
+          <p>Request a quote or start a new order using the buttons above. Your orders will show up here.</p>
         </div>
       )}
 
-      {!isLoading && !error && orders.length > 0 && (
-        <ul className="recent-orders">
-          {orders.slice(0, 8).map((order) => (
+      {!isLoading && !isError && recent.length > 0 && (
+        <ul className="mini-orders">
+          {recent.map((order) => (
             <li key={order.id}>
-              <Link to={`/dashboard/orders/${order.id}`} className="recent-order">
-                <div className="d-flex justify-content-between align-items-center gap-2 flex-wrap">
-                  <div className="d-flex align-items-center gap-2">
-                    <span className="recent-order-id">#{order.id}</span>
-                    <span className="recent-order-service">
-                      {SERVICE_LABELS[order.service_category] || order.service_category?.replace(/_/g, " ") || "—"}
-                    </span>
+              <Link to={`/dashboard/orders/${order.id}`} className="mini-order">
+                <span className="svc-icon" aria-hidden="true">
+                  <i className={`fa-solid ${getServiceIcon(order.service_category)}`}></i>
+                </span>
+                <div style={{ minWidth: 0 }}>
+                  <div className="mini-order-title">
+                    Order #{order.id}
+                    {order.priority === "urgent" && (
+                      <span className="tag tag-urgent ms-2"><i className="fa-solid fa-bolt" aria-hidden="true"></i>Urgent</span>
+                    )}
                   </div>
-                  <StatusBadge status={order.status} size="sm" />
+                  <div className="mini-order-sub">
+                    {getServiceLabel(order.service_category)} · {formatDate(order.created_at)}
+                  </div>
                 </div>
-                {order.priority && (
-                  <div className="recent-order-meta">Priority: {getPriorityLabel(order.priority)}</div>
-                )}
+                <div className="mini-order-end">
+                  <StatusBadge status={order.status} size="sm" />
+                  {order.total > 0 && <span className="mini-order-amount">{formatINR(order.total)}</span>}
+                </div>
               </Link>
             </li>
           ))}
         </ul>
       )}
-    </div>
+    </section>
   );
 }

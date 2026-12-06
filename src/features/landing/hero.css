@@ -206,7 +206,7 @@
 
 .hero-stat-label {
   font-weight: 500;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   color: var(--color-text-muted);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -219,3 +219,177 @@
   .hero-stats { gap: 1.5rem; }
   .hero-bg-shape { width: 320px; height: 320px; }
 }
+
+/* ====================================================
+   Landing sections (About, How we work, Quote)
+   ==================================================== */
+
+.lp-head { text-align: center; max-width: 680px; margin: 0 auto 2.5rem; }
+.lp-head-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 0 0 0.5rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  letter-spacing: -0.015em;
+  color: var(--color-text-primary);
+}
+.lp-head-title::before,
+.lp-head-title::after {
+  content: "";
+  flex: 1;
+  max-width: 120px;
+  height: 1px;
+  background: var(--color-border);
+}
+@media (max-width: 575.98px) {
+  .lp-head-title::before, .lp-head-title::after { display: none; }
+}
+.lp-head p { color: var(--color-text-muted); margin: 0; }
+
+.lp-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+.lp-kicker::before {
+  content: "";
+  width: 4px;
+  height: 32px;
+  border-radius: 2px;
+  background: var(--gradient-royal);
+  flex-shrink: 0;
+}
+h2.lp-kicker { font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem); }
+h3.lp-kicker { font-size: 1.25rem; }
+.lp-text { color: var(--color-text-muted); line-height: 1.8; max-width: 62ch; }
+
+.lp-tags { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.lp-tags li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: #FFFFFF;
+  font-size: 0.92rem;
+}
+.lp-tags i { color: var(--color-primary); font-size: 0.8rem; }
+
+.lp-img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card-lg);
+  object-fit: cover;
+}
+
+/* Feature cards — informational, so no hover lift */
+.lp-features { list-style: none; margin: 0 0 3rem; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+@media (min-width: 576px) { .lp-features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 992px) { .lp-features { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.lp-feature {
+  padding: 1.5rem;
+  text-align: center;
+  background: #FFFFFF;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+}
+.lp-feature-icon {
+  width: 56px; height: 56px;
+  margin: 0 auto 1rem;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: var(--gradient-royal);
+  color: #FFFFFF;
+  font-size: 1.2rem;
+}
+.lp-feature h3 { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.4rem; }
+.lp-feature p { color: var(--color-text-muted); font-size: 0.9rem; line-height: 1.6; margin: 0; }
+
+/* Gradient call-to-action band */
+.lp-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  padding: clamp(1.75rem, 1.25rem + 2vw, 2.5rem);
+  border-radius: var(--radius-lg);
+  background: var(--gradient-royal);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-card-lg);
+}
+.lp-cta h3 { font-family: var(--font-heading); font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.6rem); margin: 0 0 0.35rem; color: #FFFFFF; }
+.lp-cta p { margin: 0; color: rgba(255, 255, 255, 0.9); }
+.lp-cta-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.lp-cta .btn-outline-gold { color: #FFFFFF; border-color: rgba(255, 255, 255, 0.7); }
+.lp-cta .btn-outline-gold:hover, .lp-cta .btn-outline-gold:focus-visible { background: rgba(255, 255, 255, 0.12); border-color: #FFFFFF; box-shadow: none; }
+.lp-cta :focus-visible { outline-color: #FFFFFF; }
+
+/* How we work — numbered timeline */
+.lp-steps { list-style: none; margin: 0; padding: 0; position: relative; }
+.lp-steps::before {
+  content: "";
+  position: absolute;
+  left: 23px; top: 24px; bottom: 24px;
+  width: 2px;
+  background: linear-gradient(var(--color-primary-light), rgba(var(--brand-rgb), 0.15));
+}
+.lp-step { position: relative; display: flex; gap: 1rem; align-items: flex-start; }
+.lp-step + .lp-step { margin-top: 1rem; }
+.lp-step-icon {
+  position: relative;
+  z-index: 1;
+  width: 48px; height: 48px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: var(--gradient-royal);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px var(--color-bg-alt);
+}
+.lp-step-body {
+  flex: 1;
+  padding: 0.95rem 1.15rem;
+  background: #FFFFFF;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.lp-step-body h3 { display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; font-weight: 700; margin: 0 0 0.3rem; }
+.lp-step-num { color: var(--color-primary-dark); font-variant-numeric: tabular-nums; }
+.lp-step-body p { color: var(--color-text-muted); font-size: 0.92rem; line-height: 1.6; margin: 0; }
+
+.lp-card {
+  padding: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  background: #FFFFFF;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+.lp-checks { list-style: none; margin: 0; padding: 0; }
+.lp-checks li { display: flex; gap: 0.75rem; color: var(--color-text-muted); font-size: 0.95rem; line-height: 1.6; }
+.lp-checks li + li { margin-top: 0.6rem; }
+.lp-checks i { color: var(--color-primary); margin-top: 0.3rem; flex-shrink: 0; }
+
+/* Quote estimate result */
+.lp-estimate {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  background: var(--gradient-royal);
+  color: #FFFFFF;
+}
+.lp-estimate dl { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin: 0; }
+.lp-estimate dt { color: rgba(255, 255, 255, 0.85); font-size: 0.8rem; font-weight: 500; }
+.lp-estimate dd { margin: 0; font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.lp-estimate-note { color: rgba(255, 255, 255, 0.85); font-size: 0.82rem; margin: 0.75rem 0 0; }

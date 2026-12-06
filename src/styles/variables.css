@@ -41,7 +41,7 @@
   /* ── TEXT ── */
   --color-text-primary:   #1E1B4B;
   --color-text-secondary: #3730A3;
-  --color-text-muted:     #6B7280;
+  --color-text-muted:     #575E6B; /* 4.5:1+ on white and the lilac section backgrounds */
   --color-text-light:     #FFFFFF;
 
   /* ── BORDERS ── */
@@ -466,34 +466,6 @@ body {
 .wizard-step-line.done { background: var(--color-primary); }
 
 /* ====================================================
-   Timeline
-   ==================================================== */
-
-.timeline { position: relative; padding-left: 2rem; }
-.timeline::before {
-  content: '';
-  position: absolute; left: 10px; top: 0; bottom: 0;
-  width: 2px;
-  background: linear-gradient(180deg, var(--color-primary) 0%, var(--color-border) 100%);
-  border-radius: 1px;
-}
-.timeline-item { position: relative; padding-bottom: 1.5rem; }
-.timeline-item:last-child { padding-bottom: 0; }
-.timeline-dot {
-  position: absolute; left: -1.7rem; top: 4px;
-  width: 14px; height: 14px; border-radius: 50%;
-  background: var(--color-border);
-  border: 2px solid #FFFFFF;
-  box-shadow: 0 0 0 2px var(--color-border);
-  transition: all var(--transition-normal);
-}
-.timeline-dot.latest {
-  background: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(var(--brand-rgb), 0.2);
-  border-color: #FFFFFF;
-}
-
-/* ====================================================
    Scrollbar
    ==================================================== */
 
@@ -717,16 +689,6 @@ fieldset > legend.form-label-royal { float: none; width: auto; }
 .auth-status-error { color: #B91C1C; }
 
 /* ── Dashboard ── */
-.skeleton-block {
-  display: inline-block;
-  width: 2.5rem;
-  height: 1.4rem;
-  border-radius: var(--radius-xs);
-  background: linear-gradient(90deg, #EEE 25%, #F6F6F6 50%, #EEE 75%);
-  background-size: 200% 100%;
-  animation: skeleton 1.2s ease-in-out infinite;
-  vertical-align: middle;
-}
 @keyframes skeleton { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
 .text-link-brand {
@@ -736,44 +698,6 @@ fieldset > legend.form-label-royal { float: none; width: auto; }
   text-decoration: none;
 }
 .text-link-brand:hover, .text-link-brand:focus-visible { text-decoration: underline; color: var(--color-primary-dark); }
-
-.sidebar-link {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--color-primary-dark);
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-decoration: none;
-  padding: 0.4rem 0.5rem;
-  border-radius: var(--radius-sm);
-  transition: background var(--transition-fast);
-}
-.sidebar-link:hover, .sidebar-link:focus-visible { background: rgba(var(--brand-rgb), 0.07); color: var(--color-primary-dark); }
-
-.recent-orders { list-style: none; padding: 0; margin: 0; max-height: 300px; overflow-y: auto; }
-.recent-orders li + li { margin-top: 0.4rem; }
-.recent-order {
-  display: block;
-  padding: 0.65rem 0.75rem;
-  border-radius: var(--radius-sm);
-  background: #FAFAFA;
-  border: 1px solid var(--color-border);
-  color: inherit;
-  text-decoration: none;
-  transition: background var(--transition-fast), border-color var(--transition-fast);
-}
-.recent-order:hover, .recent-order:focus-visible { background: rgba(var(--brand-rgb), 0.05); border-color: rgba(var(--brand-rgb), 0.4); color: inherit; }
-.recent-order-id { color: var(--color-primary-dark); font-weight: 700; font-size: 0.85rem; }
-.recent-order-service {
-  padding: 0.1rem 0.45rem;
-  border-radius: var(--radius-sm);
-  font-size: 0.72rem;
-  background: rgba(var(--brand-rgb), 0.07);
-  color: #4B5563;
-  border: 1px solid var(--color-border);
-}
-.recent-order-meta { margin-top: 0.25rem; color: var(--color-text-muted); font-size: 0.78rem; }
 
 /* ── Auth pages: back-to-home link ── */
 .auth-page { position: relative; }
@@ -804,54 +728,6 @@ fieldset > legend.form-label-royal { float: none; width: auto; }
 @media (max-width: 576px), (max-height: 720px) {
   .auth-page { flex-direction: column; }
   .auth-back-link { position: static; align-self: flex-start; margin-bottom: 1rem; }
-}
-
-/* ── Coupon card ── */
-.coupon-card {
-  background: #FFFFFF;
-  border: 1px solid var(--color-border);
-  border-left: 4px solid var(--color-primary);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
-  transition: box-shadow var(--transition-normal), transform var(--transition-normal);
-}
-.coupon-card:hover,
-.coupon-card:focus-within {
-  box-shadow: var(--shadow-card-lg);
-  transform: translateY(-2px);
-}
-
-/* ── Hover-lift cards & service tiles ── */
-.card-lift { transition: transform var(--transition-normal), box-shadow var(--transition-normal); }
-.card-lift:hover, .card-lift:focus-within { transform: translateY(-4px); box-shadow: var(--shadow-card-lg); }
-
-.service-tile {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: flex-start;
-  gap: 0.85rem;
-  padding: 1rem 1.1rem;
-  text-align: left;
-  text-decoration: none;
-  color: inherit;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
-  background: var(--color-bg-input);
-  transition:
-    border-color var(--transition-fast),
-    background var(--transition-fast),
-    transform var(--transition-bounce),
-    box-shadow var(--transition-normal);
-}
-.service-tile:hover,
-.service-tile:focus-visible {
-  color: inherit;
-  border-color: var(--brand);
-  background: var(--tile-bg, rgba(var(--brand-rgb), 0.07));
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-card-lg);
 }
 
 /* White button for use on purple gradient banners */
@@ -896,18 +772,3 @@ main:focus { outline: none; }
   box-shadow: var(--shadow-card);
 }
 
-/* ── Order files ── */
-.order-file-row {
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-md);
-  background: var(--color-bg-input);
-  border: 1px solid var(--color-border-light);
-  font-size: 0.85rem;
-}
-.order-file-name {
-  color: var(--color-text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.order-file-locked { color: #92400E; font-size: 0.78rem; font-weight: 600; }

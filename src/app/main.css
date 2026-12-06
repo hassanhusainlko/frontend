@@ -7,6 +7,11 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* ── In-page anchors land below the fixed navbar ── */
+section[id], [id].anchor-target {
+  scroll-margin-top: calc(var(--navbar-height) + 1rem);
+}
+
 /* ── Text selection ── */
 ::selection {
   background: rgba(var(--brand-rgb), 0.15);

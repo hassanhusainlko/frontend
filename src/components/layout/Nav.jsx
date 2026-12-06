@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { logoutUser } from "../../features/auth/authApi";
+import { SITE } from "../../config/site";
 import "./nav.css";
 
 const HASH_LINKS = [
@@ -55,7 +56,7 @@ export default function Nav() {
     <nav className="navbar navbar-expand-xl fixed-top custom-navbar" aria-label="Main">
       <div className="container-fluid">
         <Link className="navbar-brand" to="/">
-          <img src="/logo.png" alt="TexScript home" className="logo" width="118" height="42" />
+          <img src="/logo.png" alt={`${SITE.name} home`} className="logo" width="150" height="42" />
         </Link>
 
         <button

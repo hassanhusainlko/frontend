@@ -26,8 +26,8 @@ export default function HeroBanner() {
           <div className="hero-divider" />
 
           <p className="hero-body">
-            Expert typesetting for research papers, theses, and dissertations.
-            Delivered on time, every time.
+            Expert LaTeX typesetting and statistical analysis for research
+            papers, theses and dissertations — delivered on time.
           </p>
 
           <div className="hero-actions">
@@ -40,7 +40,7 @@ export default function HeroBanner() {
               to="/services/latex-writing"
               className="btn-ghost-hero"
             >
-              <i className="fa-solid fa-file-lines" aria-hidden="true"></i>
+              <i className="fa-solid fa-file-code" aria-hidden="true"></i>
               LaTeX Writing
             </Link>
           </div>

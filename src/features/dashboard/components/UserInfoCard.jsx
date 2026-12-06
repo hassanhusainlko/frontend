@@ -1,125 +1,83 @@
 import { useSelector } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useGetProfileQuery } from "../../profile/profileApi";
+import { getDisplayName } from "../../auth/displayName";
 
 export default function UserInfoCard() {
   const authUser = useSelector((state) => state.auth.user);
-  const navigate  = useNavigate();
-
-  const { data: profileData, isLoading, isError, error } = useGetProfileQuery();
+  const { data: profile, isLoading, isError, error } = useGetProfileQuery();
 
   // 404 → profile has never been created
   const profileNotFound = isError && error?.status === 404;
+  const { name, initials } = getDisplayName(authUser);
 
-  const realName = `${authUser?.first_name || ""} ${authUser?.last_name || ""}`.trim();
-  const fullName = realName || authUser?.username || authUser?.email?.split("@")[0] || "Your account";
-
-  const initials = realName
-    ? realName.split(/\s+/).map((n) => n[0]).join("").slice(0, 2).toUpperCase()
-    : (fullName[0] || "U").toUpperCase();
+  const links = [
+    { to: "/dashboard/profile", icon: "fa-user-pen", label: profileNotFound ? "Set up profile" : "Edit profile" },
+    { to: "/dashboard/orders", icon: "fa-list-check", label: "All orders" },
+    { to: "/dashboard/coupons", icon: "fa-ticket", label: "My coupons" },
+  ];
 
   return (
-    <div className="card-royal p-4">
-      {/* Avatar */}
-      <div className="text-center mb-4">
-        <div style={{
-          width: 80, height: 80, borderRadius: "50%",
-          background: "var(--gradient-royal)",
-          border: "3px solid rgba(var(--brand-rgb),0.18)",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          margin: "0 auto 0.75rem",
-          fontSize: "1.6rem", fontWeight: 700,
-          color: "#FFFFFF",
-          fontFamily: "var(--font-heading)",
-          boxShadow: "var(--shadow-card)",
-        }}>
-          {initials}
-        </div>
-        <h2 style={{ color: "var(--color-text-primary)", fontWeight: 700, marginBottom: "0.2rem", fontSize: "1rem" }}>
-          {fullName}
-        </h2>
-        <div style={{ color: "var(--color-text-muted)", fontSize: "0.82rem" }}>
-          {authUser?.email || ""}
-        </div>
-      </div>
-
-      {/* ── Loading ── */}
-      {isLoading && (
-        <div style={{ borderTop: "1px solid var(--color-border)", paddingTop: "1rem" }}>
-          <div className="d-flex align-items-center gap-2" style={{ color: "var(--color-text-muted)", fontSize: "0.83rem" }}>
-            <div className="spinner-royal" style={{ width: 16, height: 16, borderWidth: 2 }}></div>
-            Loading profile…
+    <section className="panel" aria-labelledby="account-card-title">
+      <div className="panel-body">
+        <div className="account-card-top">
+          <span className="avatar" aria-hidden="true">{initials}</span>
+          <div style={{ minWidth: 0 }}>
+            <h2 id="account-card-title" className="account-name m-0">{name || "Your account"}</h2>
+            {authUser?.email && <div className="account-email">{authUser.email}</div>}
           </div>
         </div>
-      )}
 
-      {/* ── Other errors ── */}
-      {isError && !profileNotFound && (
-        <div style={{ borderTop: "1px solid var(--color-border)", paddingTop: "1rem" }}>
-          <div className="alert-royal-error" role="alert" style={{ fontSize: "0.83rem" }}>
-            Couldn&apos;t load your profile details.
+        {isLoading && (
+          <div className="mt-3" role="status" aria-label="Loading profile">
+            <span className="skel mb-2" style={{ width: "70%", height: 12 }} />
+            <span className="skel" style={{ width: "50%", height: 12 }} />
           </div>
-        </div>
-      )}
+        )}
 
-      {/* ── Profile not found → Create CTA ── */}
-      {profileNotFound && (
-        <div style={{ borderTop: "1px solid var(--color-border)", paddingTop: "1rem" }}>
-          <div style={{
-            background: "rgba(var(--brand-rgb),0.05)",
-            border: "1px dashed rgba(var(--brand-rgb),0.2)",
-            borderRadius: "var(--radius-md)",
-            padding: "1rem",
-            textAlign: "center",
-            marginBottom: "1rem",
-          }}>
-            <i className="fa-solid fa-circle-user" style={{ color: "var(--color-crimson)", fontSize: "1.5rem", marginBottom: "0.5rem", display: "block" }}></i>
-            <p style={{ color: "var(--color-text-muted)", fontSize: "0.82rem", marginBottom: "0.75rem" }}>
-              Your profile is not set up yet.
-            </p>
-            <button
-              className="btn-gold w-100"
-              style={{ fontSize: "0.85rem", padding: "0.5rem 1rem" }}
-              onClick={() => navigate("/dashboard/profile")}
-            >
-              <i className="fa-solid fa-user-plus me-2"></i>Create Profile
-            </button>
+        {isError && !profileNotFound && (
+          <p className="panel-hint mt-3 mb-0" role="alert">Couldn&apos;t load your profile details.</p>
+        )}
+
+        {profileNotFound && (
+          <div className="setup-callout">
+            <strong className="d-block mb-1">Finish setting up your profile</strong>
+            <span className="text-royal-muted d-block mb-2">We use it for invoices and to contact you about orders.</span>
+            <Link to="/dashboard/profile" className="btn-gold btn-compact">
+              <i className="fa-solid fa-user-plus" aria-hidden="true"></i>Create profile
+            </Link>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* ── Profile found → Info rows ── */}
-      {!isLoading && !isError && profileData && (
-        <div style={{ borderTop: "1px solid var(--color-border)", paddingTop: "1rem" }}>
-          {[
-            { label: "Email",     value: authUser?.email,                       icon: "fa-envelope" },
-            { label: "User Type", value: profileData.userType,                  icon: "fa-id-badge" },
-            { label: "Mobile",    value: profileData.mobileNumber,              icon: "fa-phone" },
-            { label: "Country",   value: profileData.country,                   icon: "fa-earth-americas" },
-          ].map(({ label, value, icon }) => (
-            <div key={label} className="d-flex align-items-start gap-2 mb-2" style={{ fontSize: "0.85rem" }}>
-              <i className={`fa-solid ${icon} mt-1`} style={{ color: "var(--color-crimson)", width: 16, flexShrink: 0 }}></i>
-              <div>
-                <div style={{ color: "var(--color-text-muted)", fontSize: "0.75rem", lineHeight: 1.2 }}>{label}</div>
-                <div style={{ color: "var(--color-text-primary)", fontWeight: 500 }}>{value || "—"}</div>
+        {!isLoading && !isError && profile && (
+          <dl className="kv mt-3">
+            {[
+              ["Account type", profile.userType],
+              ["Mobile", profile.mobileNumber],
+              ["Country", profile.country],
+            ].map(([label, value]) => (
+              <div key={label} className="kv-row">
+                <dt>{label}</dt>
+                <dd style={{ textTransform: "capitalize" }}>{value || "—"}</dd>
               </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* ── Action links ── */}
-      <div style={{ borderTop: "1px solid var(--color-border)", paddingTop: "1rem", marginTop: "0.5rem" }} className="d-flex flex-column gap-2">
-        {[
-          { to: "/dashboard/profile", icon: "fa-user-pen",  label: profileNotFound ? "Set Up Profile" : "Edit Profile" },
-          { to: "/dashboard/coupons", icon: "fa-ticket",     label: "My Coupons" },
-          { to: "/dashboard/orders",  icon: "fa-list-check", label: "All Orders" },
-        ].map(({ to, icon, label }) => (
-          <Link key={to} to={to} className="sidebar-link">
-            <i className={`fa-solid ${icon}`} style={{ width: 16 }} aria-hidden="true"></i> {label}
-          </Link>
-        ))}
+            ))}
+          </dl>
+        )}
       </div>
-    </div>
+
+      <nav aria-label="Account shortcuts" style={{ borderTop: "1px solid var(--color-border-light)" }}>
+        <ul className="quick-links">
+          {links.map(({ to, icon, label }) => (
+            <li key={to}>
+              <Link to={to} className="quick-link">
+                <i className={`fa-solid ${icon}`} aria-hidden="true"></i>
+                {label}
+                <i className="fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </section>
   );
 }

@@ -1,316 +1,273 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useGetMyCouponsQuery, useValidateCouponMutation } from "./couponsApi";
 import Spinner from "../../components/ui/Spinner";
+import PageHeader from "../../components/ui/PageHeader";
+import { COUPON_STATE_META, getCouponState } from "./couponUtils";
+import { formatDate, formatINR, humanize } from "../../utils/format";
 
-function CouponCard({ coupon }) {
-  const [copied, setCopied] = useState(false);
+function CouponTicket({ coupon, onUse }) {
+  const [copyState, setCopyState] = useState("idle"); // idle | copied | failed
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
-  const code     = typeof coupon === "string" ? coupon : coupon.code || "—";
-  const discount = coupon.discount_percent ?? coupon.discount ?? null;
-  const expiry   = coupon.expiry_date || coupon.valid_until || null;
-  const isActive = coupon.is_active !== false;
+  const state = getCouponState(coupon);
+  const meta = COUPON_STATE_META[state];
+  const usable = state === "active";
+  const discount = Number(coupon.discount);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(coupon.code);
+      setCopyState("copied");
+    } catch {
+      setCopyState("failed");
+    }
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopyState("idle"), 2000);
   };
 
   return (
-    <div className="coupon-card">
-      {/* Header strip */}
-      <div style={{
-        background: "var(--color-primary-xsubtle)",
-        borderBottom: "1px dashed var(--color-border-purple)",
-        padding: "0.9rem 1rem",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: "0.75rem",
-      }}>
-        <span style={{
-          fontFamily: "var(--font-mono)",
-          fontSize: "1.05rem",
-          fontWeight: 700,
-          color: "var(--color-primary)",
-          letterSpacing: "0.1em",
-        }}>
-          {code}
-        </span>
-        <button
-          onClick={handleCopy}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "0.3rem",
-            background: copied ? "var(--color-primary)" : "#FFFFFF",
-            border: `1.5px solid ${copied ? "var(--color-primary)" : "var(--color-border-purple)"}`,
-            borderRadius: "var(--radius-pill)",
-            color: copied ? "#FFFFFF" : "var(--color-primary)",
-            padding: "0.28rem 0.75rem",
-            cursor: "pointer",
-            fontSize: "0.78rem",
-            fontWeight: 600,
-            transition: "all var(--transition-fast)",
-            flexShrink: 0,
-          }}
-          aria-label="Copy coupon code"
-        >
-          <i className={`fa-solid ${copied ? "fa-check" : "fa-copy"}`} style={{ fontSize: "0.72rem" }}></i>
-          {copied ? "Copied!" : "Copy"}
-        </button>
+    <article className={`ticket${usable ? "" : " is-inactive"}`} aria-label={`Coupon ${coupon.code}, ${discount}% off, ${meta.label}`}>
+      <div className="ticket-stub" aria-hidden="true">
+        <span className="ticket-off">{discount}%</span>
+        <span className="ticket-off-label">Off</span>
       </div>
-
-      {/* Body */}
-      <div style={{ padding: "0.85rem 1rem" }}>
-        <div className="d-flex align-items-center flex-wrap gap-2">
-          {discount != null && (
-            <span style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "0.25rem",
-              background: "rgba(var(--brand-rgb),0.08)",
-              color: "var(--color-primary)",
-              border: "1px solid rgba(var(--brand-rgb),0.2)",
-              borderRadius: "var(--radius-pill)",
-              padding: "0.2rem 0.65rem",
-              fontSize: "0.78rem",
-              fontWeight: 700,
-            }}>
-              <i className="fa-solid fa-percent" style={{ fontSize: "0.65rem" }}></i>
-              {discount}% off
-            </span>
+      <div className="ticket-body">
+        <div className="ticket-code-row">
+          <span className="ticket-code">{coupon.code}</span>
+          {usable && (
+            <button
+              type="button"
+              className={`copy-btn${copyState === "copied" ? " is-copied" : ""}`}
+              onClick={handleCopy}
+              aria-label={`Copy code ${coupon.code}`}
+            >
+              <i className={`fa-solid ${copyState === "copied" ? "fa-check" : "fa-copy"}`} aria-hidden="true"></i>
+              {copyState === "copied" ? "Copied" : copyState === "failed" ? "Copy failed" : "Copy"}
+            </button>
           )}
-
-          {expiry && (
-            <span style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "0.25rem",
-              color: "var(--color-text-muted)",
-              fontSize: "0.78rem",
-            }}>
-              <i className="fa-regular fa-calendar" style={{ fontSize: "0.72rem" }}></i>
-              Expires {new Date(expiry).toLocaleDateString()}
-            </span>
-          )}
-
-          <span style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "0.3rem",
-            fontSize: "0.75rem",
-            fontWeight: 600,
-            color: isActive ? "var(--color-success)" : "var(--color-text-muted)",
-            background: isActive ? "var(--color-success-bg)" : "rgba(107,114,128,0.08)",
-            border: `1px solid ${isActive ? "var(--color-success-border)" : "rgba(107,114,128,0.18)"}`,
-            borderRadius: "var(--radius-pill)",
-            padding: "0.2rem 0.6rem",
-          }}>
-            <i className="fa-solid fa-circle" style={{ fontSize: "0.38rem" }}></i>
-            {isActive ? "Active" : "Expired"}
-          </span>
         </div>
+
+        <ul className="ticket-terms">
+          <li>
+            <i className="fa-solid fa-indian-rupee-sign" aria-hidden="true"></i>
+            {coupon.max_discount ? `Save up to ${formatINR(coupon.max_discount)}` : "No maximum discount"}
+          </li>
+          {coupon.minimum_order_amount > 0 && (
+            <li>
+              <i className="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+              Orders above {formatINR(coupon.minimum_order_amount)}
+            </li>
+          )}
+          {coupon.valid_to && (
+            <li>
+              <i className="fa-regular fa-calendar" aria-hidden="true"></i>
+              {state === "expired" ? "Expired" : "Valid until"} {formatDate(coupon.valid_to)}
+            </li>
+          )}
+        </ul>
+
+        <div className="ticket-foot">
+          <span className={`tag ${meta.className}`}>
+            <i className={`fa-solid ${meta.icon}`} aria-hidden="true"></i>{meta.label}
+          </span>
+          {coupon.coupon_type && <span className="tag" style={{ textTransform: "capitalize" }}>{humanize(coupon.coupon_type)}</span>}
+          {usable && (
+            <button type="button" className="btn-text ms-auto" onClick={() => onUse(coupon.code)}>
+              Check savings<span className="visually-hidden"> with {coupon.code}</span>
+            </button>
+          )}
+        </div>
+        <span className="visually-hidden" aria-live="polite">
+          {copyState === "copied" ? `${coupon.code} copied to clipboard` : copyState === "failed" ? "Couldn't copy the code" : ""}
+        </span>
       </div>
-    </div>
+    </article>
+  );
+}
+
+function CouponChecker({ codeInputRef, form, setForm }) {
+  const [validateCoupon, { isLoading }] = useValidateCouponMutation();
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+
+  const update = (key) => (e) => {
+    setForm((f) => ({ ...f, [key]: e.target.value }));
+    setResult(null);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setResult(null);
+    setError("");
+    if (!form.code.trim() || !form.order_amount) {
+      setError("Enter a coupon code and an order amount.");
+      return;
+    }
+    try {
+      const res = await validateCoupon({
+        code: form.code.trim().toUpperCase(),
+        order_amount: Number(form.order_amount),
+      }).unwrap();
+      setResult(res);
+    } catch (err) {
+      setError(err?.data?.detail || err?.data?.message || "This code is invalid or has expired.");
+    }
+  };
+
+  return (
+    <section className="panel" aria-labelledby="coupon-checker-title">
+      <div className="panel-head">
+        <h2 id="coupon-checker-title" className="panel-title">
+          <span className="panel-title-icon" aria-hidden="true"><i className="fa-solid fa-calculator"></i></span>
+          Check your savings
+        </h2>
+      </div>
+      <form className="panel-body" onSubmit={handleSubmit} noValidate>
+        <p className="panel-hint mb-3">See what a coupon takes off before you apply it to an order.</p>
+        <div className="mb-3">
+          <label className="form-label-royal" htmlFor="coupon-code">Coupon code</label>
+          <input
+            id="coupon-code"
+            ref={codeInputRef}
+            type="text"
+            className="form-control form-control-royal"
+            placeholder="e.g. REF-ABCD1234"
+            autoComplete="off"
+            value={form.code}
+            onChange={update("code")}
+            style={{ fontFamily: "var(--font-mono)", letterSpacing: "0.05em", textTransform: "uppercase" }}
+          />
+        </div>
+        <div className="mb-3">
+          <label className="form-label-royal" htmlFor="coupon-order-amount">Order amount (₹)</label>
+          <input
+            id="coupon-order-amount"
+            type="number"
+            inputMode="decimal"
+            className="form-control form-control-royal"
+            placeholder="e.g. 5000"
+            min="1"
+            value={form.order_amount}
+            onChange={update("order_amount")}
+          />
+        </div>
+
+        {error && (
+          <div className="alert-royal-error mb-3" role="alert">
+            <i className="fa-solid fa-circle-xmark me-2" aria-hidden="true"></i>{error}
+          </div>
+        )}
+
+        <button type="submit" className="btn-gold w-100" disabled={isLoading}>
+          {isLoading ? <><Spinner size="sm" />Checking…</> : "Check coupon"}
+        </button>
+
+        <div aria-live="polite">
+          {result && (
+            <div className="result-card">
+              <div className="result-card-title">
+                <i className="fa-solid fa-circle-check" aria-hidden="true"></i>
+                {result.coupon} is valid
+              </div>
+              <dl className="kv">
+                <div className="kv-row"><dt>Order amount</dt><dd className="num">{formatINR(form.order_amount)}</dd></div>
+                <div className="kv-row"><dt>Discount</dt><dd className="num">−{formatINR(result.discount)}</dd></div>
+                <div className="kv-row"><dt>You pay</dt><dd className="num">{formatINR(result.final_price)}</dd></div>
+              </dl>
+            </div>
+          )}
+        </div>
+      </form>
+    </section>
   );
 }
 
 export default function MyCoupons() {
-  const { data: coupons, isLoading, isError } = useGetMyCouponsQuery();
-  const [validateCoupon, { isLoading: isValidating }] = useValidateCouponMutation();
+  const { data: coupons = [], isLoading, isError, refetch } = useGetMyCouponsQuery();
+  const [form, setForm] = useState({ code: "", order_amount: "" });
+  const codeInputRef = useRef(null);
 
-  const [validateForm, setValidateForm] = useState({ code: "", order_amount: "" });
-  const [validationResult, setValidationResult] = useState(null);
-  const [validationError, setValidationError] = useState("");
+  const order = { active: 0, upcoming: 1, expired: 2, inactive: 3 };
+  const sorted = [...coupons].sort((a, b) => order[getCouponState(a)] - order[getCouponState(b)]);
+  const activeCount = coupons.filter((c) => getCouponState(c) === "active").length;
 
-  const handleValidate = async (e) => {
-    e.preventDefault();
-    setValidationResult(null);
-    setValidationError("");
-
-    if (!validateForm.code.trim() || !validateForm.order_amount) {
-      setValidationError("Please enter a coupon code and order amount.");
-      return;
-    }
-
-    try {
-      const result = await validateCoupon({
-        code: validateForm.code.trim().toUpperCase(),
-        order_amount: Number(validateForm.order_amount),
-      }).unwrap();
-      setValidationResult(result);
-    } catch (err) {
-      setValidationError(
-        err?.data?.detail || err?.data?.message || "Invalid or expired coupon code."
-      );
-    }
+  const prefillCode = (code) => {
+    setForm((f) => ({ ...f, code }));
+    codeInputRef.current?.focus();
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--color-bg-page)", paddingTop: "var(--navbar-height)" }}>
-      <div className="container py-4">
+    <div className="page-shell">
+      <div className="container">
+        <PageHeader
+          title="My Coupons"
+          subtitle={
+            !isLoading && !isError && coupons.length > 0
+              ? `${activeCount} active coupon${activeCount !== 1 ? "s" : ""} ready to use.`
+              : "Discounts you've earned through referrals and promotions."
+          }
+        />
 
-        {/* Page title */}
-        <div className="d-flex align-items-center gap-3 mb-4">
-          <div style={{ width: 4, height: 32, background: "var(--gradient-royal)", borderRadius: 2 }}></div>
-          <h1 className="page-title">My Coupons</h1>
-        </div>
-
-        {/* ── Available Coupons ── */}
-        <div className="card-royal p-4 mb-4">
-          <div className="d-flex align-items-center gap-2 mb-4">
-            <div style={{
-              width: 36, height: 36, borderRadius: "var(--radius-sm)",
-              background: "rgba(var(--brand-rgb),0.08)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-            }}>
-              <i className="fa-solid fa-gift" style={{ color: "var(--color-primary)", fontSize: "0.95rem" }}></i>
-            </div>
-            <div>
-              <h6 style={{ margin: 0, fontWeight: 700, color: "var(--color-text-primary)" }}>Available Coupons</h6>
-              <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--color-text-muted)" }}>
-                Coupons awarded through referrals and promotions
-              </p>
-            </div>
-          </div>
-
-          {isLoading && (
-            <div className="d-flex align-items-center gap-2 py-3" style={{ color: "var(--color-text-muted)", fontSize: "0.88rem" }}>
-              <div className="spinner-royal" style={{ width: 20, height: 20, borderWidth: 2 }}></div>
-              Loading your coupons…
-            </div>
-          )}
-
-          {isError && (
-            <div className="alert-royal-error" role="alert">
-              <i className="fa-solid fa-circle-exclamation me-2"></i>
-              Failed to load coupons. Please try again later.
-            </div>
-          )}
-
-          {!isLoading && !isError && (!coupons || coupons.length === 0) && (
-            <div className="text-center py-5">
-              <div style={{
-                width: 64, height: 64, borderRadius: "50%",
-                background: "rgba(var(--brand-rgb),0.07)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                margin: "0 auto 1rem",
-              }}>
-                <i className="fa-solid fa-ticket-simple" style={{ color: "var(--color-primary)", fontSize: "1.4rem", opacity: 0.5 }}></i>
-              </div>
-              <p style={{ color: "var(--color-text-primary)", fontWeight: 600, marginBottom: "0.25rem" }}>
-                No coupons yet
-              </p>
-              <p style={{ color: "var(--color-text-muted)", fontSize: "0.85rem", maxWidth: 280, margin: "0 auto" }}>
-                Coupons are awarded through referrals and special promotions.
-              </p>
-            </div>
-          )}
-
-          {!isLoading && coupons && coupons.length > 0 && (
-            <div className="row g-3">
-              {coupons.map((coupon, idx) => (
-                <div key={idx} className="col-12 col-md-6 col-xl-4">
-                  <CouponCard coupon={coupon} />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* ── Validate a Coupon ── */}
-        <div className="card-royal p-4">
-          <div className="d-flex align-items-center gap-2 mb-1">
-            <div style={{
-              width: 36, height: 36, borderRadius: "var(--radius-sm)",
-              background: "rgba(var(--brand-rgb),0.08)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-            }}>
-              <i className="fa-solid fa-magnifying-glass" style={{ color: "var(--color-primary)", fontSize: "0.9rem" }}></i>
-            </div>
-            <div>
-              <h6 style={{ margin: 0, fontWeight: 700, color: "var(--color-text-primary)" }}>Validate a Coupon</h6>
-              <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--color-text-muted)" }}>
-                Check the discount before applying to an order
-              </p>
-            </div>
-          </div>
-
-          <hr style={{ borderColor: "var(--color-border)", margin: "1rem 0 1.25rem" }} />
-
-          <form onSubmit={handleValidate}>
-            <div className="row g-3 mb-3">
-              <div className="col-12 col-sm-6">
-                <label className="form-label-royal" htmlFor="coupon-coupon-code">
-                  <i className="fa-solid fa-ticket me-2"></i>Coupon Code
-                </label>
-                <input id="coupon-coupon-code"
-                  type="text"
-                  className="form-control form-control-royal"
-                  placeholder="e.g. REF-ABCD1234"
-                  value={validateForm.code}
-                  onChange={(e) => setValidateForm((f) => ({ ...f, code: e.target.value }))}
-                  style={{ fontFamily: "var(--font-mono)", letterSpacing: "0.05em" }}
-                />
-              </div>
-              <div className="col-12 col-sm-6">
-                <label className="form-label-royal" htmlFor="coupon-order-amount">
-                  <i className="fa-solid fa-indian-rupee-sign me-2"></i>Order Amount (₹)
-                </label>
-                <input id="coupon-order-amount"
-                  type="number"
-                  className="form-control form-control-royal"
-                  placeholder="e.g. 5000"
-                  min="1"
-                  value={validateForm.order_amount}
-                  onChange={(e) => setValidateForm((f) => ({ ...f, order_amount: e.target.value }))}
-                />
-              </div>
-            </div>
-
-            {validationError && (
-              <div className="alert-royal-error mb-3" role="alert">
-                <i className="fa-solid fa-circle-xmark me-2"></i>
-                {validationError}
+        <div className="acct-grid">
+          <div className="acct-stack">
+            {isLoading && (
+              <div className="coupon-grid" role="status" aria-label="Loading coupons">
+                {[0, 1].map((i) => (
+                  <span key={i} className="skel" style={{ height: 140, borderRadius: 14 }} aria-hidden="true" />
+                ))}
               </div>
             )}
 
-            {validationResult && (
-              <div className="mb-3 p-3" style={{
-                background: "var(--color-success-bg)",
-                border: "1px solid var(--color-success-border)",
-                borderRadius: "var(--radius-sm)",
-                color: "var(--color-success)",
-              }}>
-                <div style={{ fontWeight: 700, marginBottom: "0.5rem", display: "flex", alignItems: "center", gap: "0.4rem" }}>
-                  <i className="fa-solid fa-circle-check"></i>
-                  Coupon is valid!
+            {isError && (
+              <div className="panel empty-state" role="alert">
+                <div className="empty-state-icon" style={{ background: "var(--color-error-bg)", color: "#B91C1C" }} aria-hidden="true">
+                  <i className="fa-solid fa-triangle-exclamation"></i>
                 </div>
-                <div style={{ fontSize: "0.88rem", display: "flex", flexWrap: "wrap", gap: "0.5rem 1.5rem" }}>
-                  <span>
-                    Code: <strong style={{ fontFamily: "var(--font-mono)" }}>{validationResult.coupon}</strong>
-                  </span>
-                  <span>
-                    Discount: <strong>₹{validationResult.discount}</strong>
-                  </span>
-                  <span>
-                    Final Price: <strong>₹{validationResult.final_price}</strong>
-                  </span>
-                </div>
+                <h2>Couldn&apos;t load your coupons</h2>
+                <p>Check your connection and try again.</p>
+                <button type="button" className="btn-outline-gold btn-compact" onClick={refetch}>
+                  <i className="fa-solid fa-rotate-right" aria-hidden="true"></i>Retry
+                </button>
               </div>
             )}
 
-            <button type="submit" className="btn-gold" disabled={isValidating}>
-              {isValidating ? (
-                <><Spinner size="sm" className="me-2" />Checking…</>
-              ) : (
-                <><i className="fa-solid fa-magnifying-glass me-2"></i>Check Coupon</>
-              )}
-            </button>
-          </form>
-        </div>
+            {!isLoading && !isError && coupons.length === 0 && (
+              <div className="panel empty-state">
+                <div className="empty-state-icon" aria-hidden="true"><i className="fa-solid fa-ticket-simple"></i></div>
+                <h2>No coupons yet</h2>
+                <p>Refer a friend or watch for promotions. Coupons you earn will appear here.</p>
+              </div>
+            )}
 
+            {!isLoading && !isError && coupons.length > 0 && (
+              <div className="coupon-grid">
+                {sorted.map((coupon, idx) => (
+                  <CouponTicket key={coupon.id ?? idx} coupon={coupon} onUse={prefillCode} />
+                ))}
+              </div>
+            )}
+          </div>
+
+          <aside className="acct-stack acct-sticky" aria-label="Coupon tools">
+            <CouponChecker codeInputRef={codeInputRef} form={form} setForm={setForm} />
+            <section className="panel" aria-labelledby="coupon-howto-title">
+              <div className="panel-head">
+                <h2 id="coupon-howto-title" className="panel-title">
+                  <span className="panel-title-icon" aria-hidden="true"><i className="fa-solid fa-circle-question"></i></span>
+                  How to use a coupon
+                </h2>
+              </div>
+              <div className="panel-body">
+                <ol className="steps-list">
+                  <li>Open an order<span>Coupons apply once the order has been quoted.</span></li>
+                  <li>Find the payment summary<span>Available coupons are listed there.</span></li>
+                  <li>Click Apply<span>The discount is taken off the order total.</span></li>
+                </ol>
+              </div>
+            </section>
+          </aside>
+        </div>
       </div>
     </div>
   );

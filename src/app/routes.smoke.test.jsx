@@ -41,7 +41,7 @@ function fakeApi(input) {
   if (p === "/coupons/my-coupons/") return jsonResponse(200, []);
   if (p === "/orders/orders/") return jsonResponse(200, [ORDER]);
   if (p === "/orders/orders/5/") return jsonResponse(200, ORDER);
-  if (p === "/orders/orders/5/status-history/") return jsonResponse(200, [{ status: "pending_quote" }]);
+  if (p === "/orders/orders/5/status-history/") return jsonResponse(200, [{ id: 1, old_status: null, new_status: "pending_quote", changed_at: "2026-11-01T10:00:00Z", note: null }]);
   if (p.startsWith("/orders/latex/by-order/")) return jsonResponse(200, { id: 2, conversion_type: "word_to_latex" });
   if (p === "/orders/orders/5/download-file/1/")
     return new Response(new Blob(["%PDF-1.4"], { type: "application/pdf" }), {

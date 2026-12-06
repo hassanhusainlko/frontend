@@ -1,0 +1,79 @@
+/* ====================================================
+   Site footer
+   ==================================================== */
+
+.site-footer {
+  margin-top: 4rem;
+  padding: 3.5rem 0 1.5rem;
+  background: var(--gradient-royal);
+  color: #FFFFFF;
+}
+
+/* The logo is dark-on-light artwork, so it sits on a white plate instead of being recoloured. */
+.footer-logo {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 1.25rem;
+  background: #FFFFFF;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  transition: box-shadow var(--transition-fast);
+}
+.footer-logo:hover, .footer-logo:focus-visible { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); }
+.footer-logo:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 3px; }
+.footer-logo img { display: block; height: 42px; width: auto; }
+
+.footer-blurb {
+  max-width: 46ch;
+  margin: 0 0 1rem;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+.footer-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 40px;
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.footer-contact:hover, .footer-contact:focus-visible { color: #FFFFFF; text-decoration: underline; }
+
+.footer-heading {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+}
+.footer-links { list-style: none; margin: 0; padding: 0; }
+.footer-links li + li { margin-top: 0.35rem; }
+.site-footer .footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.92rem;
+}
+.site-footer :focus-visible { outline-color: #FFFFFF; }
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.85rem;
+}
+.footer-socials { display: flex; gap: 0.6rem; list-style: none; margin: 0; padding: 0; }
